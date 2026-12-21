@@ -710,6 +710,25 @@
       }
       .form-botones { display: flex; flex-wrap: wrap; gap: 0; margin-top: 6px; }
       .emp-form { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 18px; }
+      /* Empleados plegables (Pedro, 23:58): cada empleado en su desplegable y,
+         dentro, sus secciones también plegadas. Plegado: solo nombre y estado. */
+      .emp-cab {
+        width: 100%; display: flex; align-items: center; gap: 14px;
+        background: none; border: 0; padding: 6px 0; margin: 0; cursor: pointer;
+        text-align: left; font: inherit; color: inherit; min-height: 52px;
+      }
+      .emp-cab .nombre { flex: 1; min-width: 0; }
+      .emp-cab .flecha, .emp-seccion-cab .flecha { font-size: 22px; font-weight: 400; color: var(--ink-soft); flex: none; }
+      .emp-cuerpo { margin-top: 4px; }
+      .emp-seccion { border-top: 1px solid var(--line); }
+      .emp-seccion-cab {
+        width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        background: none; border: 0; padding: 14px 0; margin: 0; cursor: pointer;
+        text-align: left; font: inherit; color: inherit;
+        font-size: 18px; font-weight: 600; min-height: 52px;
+      }
+      .emp-seccion-cuerpo { padding: 2px 0 18px; }
+      .emp-anadir > .emp-seccion-cab { font-size: 20px; padding-top: 4px; }
 
       /* Aviso + botón de invitación por correo (la muestra no envía correos sola) */
       .invitacion { margin-top: 16px; background: var(--bg-soft); padding: 18px 20px; }
@@ -996,7 +1015,7 @@
     <main class="wrap">
       <div class="aviso-pin" id="novedades-seguridad" hidden>
         <strong>Novedades de seguridad</strong>
-        <p>El teclado del PIN ya no se mueve al teclear, al crear tu PIN la app avisa mientras se guarda y al meter tu PIN te lleva sola al botón de entrar. Si tu enlace de invitación ya no vale, te lo dice antes de teclear: pide a tu jefe que lo reenvíe y abre el enlace nuevo. La ⓘ de cada sección va a la izquierda de su título. Crear el PIN exige la invitación personal por correo y el PIN de administración ya no puede ser 0000.</p>
+        <p>En Empleados, cada empleado va plegado: toca su flecha y dentro están Datos e invitación, Horario y Horario día a día, también plegados. Añadir un empleado nuevo también va en su propio desplegable. El teclado del PIN ya no se mueve al teclear y al meter tu PIN te lleva sola al botón de entrar. Crear el PIN exige la invitación personal por correo y el PIN de administración ya no puede ser 0000.</p>
         <button type="button" class="btn-guardar" id="btn-novedades-ok">Entendido</button>
       </div>
       <div class="empresa-portada" id="empresa-portada" hidden>
@@ -1501,7 +1520,8 @@
         <h2 class="paso cab-con-info"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-empleados"><span>Empleados</span><span class="flecha" aria-hidden="true">▸</span></button><button type="button" class="btn-info" data-info="info-empleados" data-cuerpo="cuerpo-empleados" aria-expanded="false" aria-controls="info-empleados" aria-label="Información sobre empleados">ⓘ</button></h2>
         <div class="cuerpo-plegable" id="cuerpo-empleados" hidden>
           <div class="info-seccion" id="info-empleados" hidden>
-            <p>En su tarjeta, los botones de semana rellenan de lunes a viernes. Ajusta y pulsa «Guardar».</p>
+            <p>Cada empleado va plegado: toca su flecha y dentro están Datos e invitación, Horario y Horario día a día, también plegados.</p>
+            <p>En Horario, los botones de semana rellenan de lunes a viernes. Ajusta y pulsa «Guardar».</p>
             <p>Si sigue el Calendario de turnos, el horario de su tarjeta solo vale sábado y domingo.</p>
             <p><strong>Añadir un empleado nuevo.</strong></p>
             <p>Su PIN lo crea él desde la invitación por correo. Tú no lo ves.</p>
@@ -1511,8 +1531,9 @@
 
         <div class="registro" id="empleados-admin"></div>
 
-        <div class="tarjeta">
-                    <h3 style="margin:0 0 14px;">Añadir un empleado nuevo</h3>
+        <div class="tarjeta emp-anadir">
+          <button type="button" class="emp-seccion-cab" id="cab-anadir-emp" aria-expanded="false" aria-controls="cuerpo-anadir-emp"><span>Añadir un empleado nuevo</span><span class="flecha" aria-hidden="true">▸</span></button>
+          <div id="cuerpo-anadir-emp" hidden>
           <div class="campo">
             <label for="nuevo-nombre">Nombre</label>
             <input id="nuevo-nombre" type="text" autocomplete="off" />
@@ -1536,6 +1557,7 @@
             <button type="button" class="btn-invitacion" id="btn-invitacion-nuevo">Enviar invitación por correo</button>
           </div>
           <button type="button" class="btn-guardar" id="btn-anadir">Añadir empleado</button>
+          </div>
         </div>
         </div>
 
@@ -2181,6 +2203,8 @@
         var resetArmadoId = null;
         var resetArmadoTimer = null;
         var notasGuardado = {};   // id de empleado -> texto de confirmación visible en su tarjeta
+        var empleadosAbiertos = {};      // id de empleado -> su desplegable está abierto
+        var seccionesEmpAbiertas = {};   // "id:seccion" -> sección dentro del empleado abierta
         var ultimoAnadidoId = null; // último empleado añadido: su invitación queda a la vista en el formulario
         var borrarArmadoId = null;
         var borrarArmadoTimer = null;
@@ -4257,21 +4281,32 @@
               '<span class="tramo tramo2"' + (tipo === "P" ? "" : " hidden") + '><input type="time" data-h="e2" value="' + e2 + '" aria-label="Entrada de tarde del ' + DIAS_NOMBRE[dia] + '" /> – <input type="time" data-h="s2" value="' + s2 + '" aria-label="Salida de tarde del ' + DIAS_NOMBRE[dia] + '" /></span>' +
               '</div>';
           }).join("");
-          var notaRot = "";
-          if (rotacionDe(emp).modo) {
-            notaRot = "";
-          }
-          return '<div class="horario-bloque">' +
-            '<p class="horario-titulo">Horario (opcional)</p>' +
-            notaRot +
-            '<div class="horario-semana">' +
+          return filas;
+        }
+        function botonesSemanaHTML() {
+          return '<div class="horario-semana">' +
             '<button type="button" class="btn-semana" data-semana="M">Semana de mañanas</button>' +
             '<button type="button" class="btn-semana" data-semana="T">Semana de tardes</button>' +
             '<button type="button" class="btn-semana" data-semana="P">Semana de mañana y tarde</button>' +
             '<button type="button" class="btn-semana" data-semana="">Quitar horario</button>' +
-            '</div>' +
-            filas +
             '</div>';
+        }
+        /* Sección plegable dentro de la tarjeta de un empleado: plegada solo
+           se ve su título con la flecha a la derecha. */
+        function seccionEmpHTML(emp, clave, titulo, contenido) {
+          var abierta = !!seccionesEmpAbiertas[emp.id + ":" + clave];
+          return '<div class="emp-seccion">' +
+            '<button type="button" class="emp-seccion-cab" data-seccion="' + clave + '" aria-expanded="' + (abierta ? "true" : "false") + '" aria-controls="sec-' + clave + '-' + emp.id + '"><span>' + titulo + '</span><span class="flecha" aria-hidden="true">' + (abierta ? "▾" : "▸") + '</span></button>' +
+            '<div class="emp-seccion-cuerpo" id="sec-' + clave + '-' + emp.id + '"' + (abierta ? "" : " hidden") + '>' + contenido + '</div></div>';
+        }
+        /* Abre una sección del empleado sin repintar (para enseñar el campo
+           del error sin perder lo tecleado). */
+        function abrirSeccionEmp(card, emp, clave) {
+          seccionesEmpAbiertas[emp.id + ":" + clave] = true;
+          var cab = card.querySelector('[data-seccion="' + clave + '"]');
+          var cuerpo = card.querySelector("#sec-" + clave + "-" + emp.id);
+          if (cab) { cab.setAttribute("aria-expanded", "true"); cab.querySelector(".flecha").textContent = "▾"; }
+          if (cuerpo) cuerpo.hidden = false;
         }
         function aplicarTipoFila(fila, tipo, conDefectos) {
           fila.querySelector(".tramo1").hidden = !tipo;
@@ -4298,23 +4333,30 @@
             var card = document.createElement("div");
             card.className = "admin-card";
             var nota = notasGuardado[emp.id] || "";
+            var empAbierto = !!empleadosAbiertos[emp.id];
             card.innerHTML =
-              '<div class="cab"><span class="nombre">' + esc(emp.nombre) + '</span>' +
-              '<span class="sello-mini ' + estado + '">' + ESTADO_TEXTO[estado] + '</span></div>' +
-              '<div class="emp-form">' +
-              '<div class="campo"><label>Nombre</label><input type="text" data-campo="nombre" value="' + esc(emp.nombre) + '" autocomplete="off" /></div>' +
-              '<div class="campo"><label>Cargo o puesto</label><input type="text" data-campo="puesto" value="' + esc(emp.puesto) + '" autocomplete="off" /></div>' +
-              '<div class="campo"><label>Correo</label><input type="email" data-campo="correo" value="' + esc(emp.correo) + '" autocomplete="off" /></div>' +
-              '<div class="campo"><label>Horas de contrato al día</label><input type="number" data-campo="horas" min="0.5" max="16" step="0.5" inputmode="decimal" value="' + horasContratoDe(emp) + '" /></div>' +
-              horarioHTML(emp) +
-              '<p class="pin-ayuda" style="margin:16px 0 12px;">PIN para fichar: <strong>' + (pinSeguroCreadoDe(emp) ? "creado" : "sin crear") + '</strong></p>' +
+              '<button type="button" class="emp-cab" aria-expanded="' + (empAbierto ? "true" : "false") + '" aria-controls="cuerpo-emp-' + emp.id + '"><span class="nombre">' + esc(emp.nombre) + '</span>' +
+              '<span class="sello-mini ' + estado + '">' + ESTADO_TEXTO[estado] + '</span>' +
+              '<span class="flecha" aria-hidden="true">' + (empAbierto ? "▾" : "▸") + '</span></button>' +
+              '<div class="emp-cuerpo" id="cuerpo-emp-' + emp.id + '"' + (empAbierto ? "" : " hidden") + '>' +
+              seccionEmpHTML(emp, "datos", "Datos e invitación",
+                '<div class="campo"><label>Nombre</label><input type="text" data-campo="nombre" value="' + esc(emp.nombre) + '" autocomplete="off" /></div>' +
+                '<div class="campo"><label>Cargo o puesto</label><input type="text" data-campo="puesto" value="' + esc(emp.puesto) + '" autocomplete="off" /></div>' +
+                '<div class="campo"><label>Correo</label><input type="email" data-campo="correo" value="' + esc(emp.correo) + '" autocomplete="off" /></div>' +
+                '<p class="pin-ayuda" style="margin:16px 0 12px;">PIN para fichar: <strong>' + (pinSeguroCreadoDe(emp) ? "creado" : "sin crear") + '</strong></p>' +
+                (pinSeguroCreadoDe(emp) ? "" : bloqueInvitacionHTML(emp)) +
+                '<div class="form-botones">' +
+                '<button type="button" class="btn-reset-pin' + (resetArmadoId === emp.id ? " armado" : "") + '">' +
+                (resetArmadoId === emp.id ? "¿Seguro? Pulsa otra vez para resetear el PIN" : "Resetear PIN") + '</button>' +
+                '</div>') +
+              seccionEmpHTML(emp, "horario", "Horario",
+                '<div class="campo"><label>Horas de contrato al día</label><input type="number" data-campo="horas" min="0.5" max="16" step="0.5" inputmode="decimal" value="' + horasContratoDe(emp) + '" /></div>' +
+                botonesSemanaHTML()) +
+              seccionEmpHTML(emp, "diaadia", "Horario día a día", horarioHTML(emp)) +
               '<p class="form-error"></p>' +
               '<p class="form-ok' + (nota ? " visible" : "") + '">' + esc(nota) + '</p>' +
-              (pinSeguroCreadoDe(emp) ? "" : bloqueInvitacionHTML(emp)) +
               '<div class="form-botones">' +
               '<button type="button" class="btn-guardar">Guardar</button>' +
-              '<button type="button" class="btn-reset-pin' + (resetArmadoId === emp.id ? " armado" : "") + '">' +
-              (resetArmadoId === emp.id ? "¿Seguro? Pulsa otra vez para resetear el PIN" : "Resetear PIN") + '</button>' +
               '<button type="button" class="btn-borrar-emp' + (borrarArmadoId === emp.id ? " armado" : "") + '">' +
               (borrarArmadoId === emp.id ? "¿Seguro? Pulsa otra vez para borrar" : "Borrar empleado") + '</button>' +
               '</div></div>';
@@ -4327,6 +4369,30 @@
 
             if (btnInvitacion) {
               btnInvitacion.addEventListener("click", function () { guardarEnNubeYEnviarInvitacion(emp); });
+            }
+
+            // Desplegable del empleado y de sus secciones: el estado vive en
+            // empleadosAbiertos/seccionesEmpAbiertas para sobrevivir al repintado.
+            var cabEmp = card.querySelector(".emp-cab");
+            cabEmp.addEventListener("click", function () {
+              var abierto = !empleadosAbiertos[emp.id];
+              empleadosAbiertos[emp.id] = abierto;
+              cabEmp.setAttribute("aria-expanded", abierto ? "true" : "false");
+              cabEmp.querySelector(".flecha").textContent = abierto ? "▾" : "▸";
+              card.querySelector(".emp-cuerpo").hidden = !abierto;
+            });
+            var cabsSeccion = card.querySelectorAll(".emp-seccion-cab");
+            for (var cs = 0; cs < cabsSeccion.length; cs++) {
+              (function (cab) {
+                cab.addEventListener("click", function () {
+                  var clave = cab.getAttribute("data-seccion");
+                  var abierta = !seccionesEmpAbiertas[emp.id + ":" + clave];
+                  seccionesEmpAbiertas[emp.id + ":" + clave] = abierta;
+                  cab.setAttribute("aria-expanded", abierta ? "true" : "false");
+                  cab.querySelector(".flecha").textContent = abierta ? "▾" : "▸";
+                  card.querySelector("#sec-" + clave + "-" + emp.id).hidden = !abierta;
+                });
+              })(cabsSeccion[cs]);
             }
 
             // Horario: al cambiar el turno de un día se muestran sus horas; los botones
@@ -4359,12 +4425,14 @@
               var puesto = card.querySelector('[data-campo="puesto"]').value.replace(/^\s+|\s+$/g, "");
               var correo = card.querySelector('[data-campo="correo"]').value.replace(/^\s+|\s+$/g, "");
               if (!nombre) {
+                abrirSeccionEmp(card, emp, "datos");
                 errorEl.textContent = "Escribe el nombre del empleado.";
                 errorEl.className = "form-error visible";
                 return;
               }
               var horasVal = parseFloat(card.querySelector('[data-campo="horas"]').value);
               if (isNaN(horasVal) || horasVal <= 0 || horasVal > 24) {
+                abrirSeccionEmp(card, emp, "horario");
                 errorEl.textContent = "Las horas de contrato tienen que ser un número mayor que 0: 8, 6, 4…";
                 errorEl.className = "form-error visible";
                 return;
@@ -4400,6 +4468,7 @@
                 horarioNuevo[diaH] = regH;
               }
               if (horarioError) {
+                abrirSeccionEmp(card, emp, "diaadia");
                 errorEl.textContent = horarioError;
                 errorEl.className = "form-error visible";
                 return;
@@ -4488,6 +4557,7 @@
               var diasBorrados = datos[emp.id] ? Object.keys(datos[emp.id]) : [];
               delete datos[emp.id];
               delete notasGuardado[emp.id];
+              delete empleadosAbiertos[emp.id];
               guardarAjustes();
               guardarFichajes();
               nubeBorrarEmpleado(emp, diasBorrados);
@@ -4915,6 +4985,18 @@
               if (cuerpo) cuerpo.hidden = abierto;
             });
           })(cabPlegables[cp]);
+        }
+
+        /* ---------- «Añadir un empleado nuevo», también plegado (Pedro, 23:59) ---------- */
+        var cabAnadirEmp = document.getElementById("cab-anadir-emp");
+        if (cabAnadirEmp) {
+          cabAnadirEmp.addEventListener("click", function () {
+            var cuerpoAnadir = document.getElementById("cuerpo-anadir-emp");
+            var abiertoAnadir = cabAnadirEmp.getAttribute("aria-expanded") === "true";
+            cabAnadirEmp.setAttribute("aria-expanded", abiertoAnadir ? "false" : "true");
+            cabAnadirEmp.querySelector(".flecha").textContent = abiertoAnadir ? "▸" : "▾";
+            if (cuerpoAnadir) cuerpoAnadir.hidden = abiertoAnadir;
+          });
         }
 
         /* ---------- Botones ⓘ de Administración: explicación oculta ---------- */
@@ -9009,7 +9091,7 @@
         }
 
         (function novedadesSeguridad() {
-          var CLAVE_NOVEDADES = "control-horario-novedades-teclado-pin-2026-12-21";
+          var CLAVE_NOVEDADES = "control-horario-novedades-empleados-desplegable-2026-12-21";
           var visto = "";
           try { visto = localStorage.getItem(CLAVE_NOVEDADES) || ""; } catch (eNov) {}
           var bloque = document.getElementById("novedades-seguridad");
