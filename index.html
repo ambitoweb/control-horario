@@ -267,6 +267,11 @@
         background: var(--bg); color: var(--ink); border: 1px solid var(--control);
         border-radius: 0; font-size: 18px; font-weight: 500;
       }
+      /* Salida sin PIN: cuenta Google conectada y desconectar, en la pantalla del PIN */
+      .pin-cuenta { max-width: 420px; margin: 26px auto 0; padding-top: 20px; border-top: 1px solid var(--line); text-align: center; }
+      .pin-cuenta p { font-size: 16px; line-height: 1.45; margin: 0 0 6px; overflow-wrap: anywhere; }
+      .pin-cuenta .btn-volver-fichar { margin-top: 12px; }
+      #pin-fabrica-aviso { font-size: 18px; font-weight: 600; }
 
       /* ===== Puerta de Google antes del PIN de Administración ===== */
       .google-tarjeta { max-width: 560px; margin: 0 auto; }
@@ -945,7 +950,7 @@
     <main class="wrap">
       <div class="aviso-pin" id="novedades-seguridad" hidden>
         <strong>Novedades de seguridad</strong>
-        <p>La pantalla de crear el PIN de administración está reorganizada: primero la explicación, luego las dos casillas y el botón, sin el teclado gigante encima. Ahora cada empleado solo ve sus fichajes y sus vacaciones tras escribir su PIN, crear el PIN exige el enlace personal de invitación por correo, tras varios PIN fallidos hay que esperar, el PIN de administración ya no puede ser 0000 y la administración se bloquea sola a los 30 minutos. Los PIN antiguos ya no valen: cada empleado crea uno nuevo desde su invitación personal. Si eres el jefe, entra con Google una vez para que tu empresa se actualice en la nube y envía la invitación a todos tus empleados.</p>
+        <p>En la pantalla del PIN de administración ahora se ve tu cuenta de Google conectada y puedes desconectarla sin entrar, y si tu PIN aún es el de fábrica la pantalla te dice antes que metas 0000 y después crearás tu PIN personal. La pantalla de crear el PIN de administración está reorganizada: primero la explicación, luego las dos casillas y el botón, sin el teclado gigante encima. Ahora cada empleado solo ve sus fichajes y sus vacaciones tras escribir su PIN, crear el PIN exige el enlace personal de invitación por correo, tras varios PIN fallidos hay que esperar, el PIN de administración ya no puede ser 0000 y la administración se bloquea sola a los 30 minutos. Los PIN antiguos ya no valen: cada empleado crea uno nuevo desde su invitación personal. Si eres el jefe, entra con Google una vez para que tu empresa se actualice en la nube y envía la invitación a todos tus empleados.</p>
         <button type="button" class="btn-guardar" id="btn-novedades-ok">Entendido</button>
       </div>
       <div class="empresa-portada" id="empresa-portada" hidden>
@@ -959,6 +964,8 @@
           <p class="sub">Tu PIN es solo tuyo: sin él no puedes fichar</p>
         </div>
       </header>
+
+      <div class="pin-ok" id="cuenta-desconectada-ok" role="status" hidden>✔ Cuenta desconectada de este aparato</div>
 
       <div class="tabs" role="tablist" aria-label="Elige la vista">
         <button type="button" role="tab" id="tab-empleado" aria-selected="true">Empleado</button>
@@ -1238,6 +1245,7 @@
         <div class="tarjeta pin-tarjeta">
           <p class="pin-texto">Escribe el PIN de 4 cifras para entrar</p>
           <p class="pin-ayuda">Solo puede entrar quien sepa el PIN. La administración queda abierta en esta pestaña durante 30 minutos y después se bloquea sola y vuelve a pedir el PIN. Si compartes el aparato, bloquea la administración al terminar con el botón «Bloquear administración», al final de Administración.</p>
+          <p class="pin-ayuda" id="pin-fabrica-aviso" hidden>Tu PIN aún es el de fábrica: mete 0000 y después crearás tu PIN personal.</p>
           <div class="pin-puntos" id="pin-puntos" aria-hidden="true">
             <span class="pin-punto"></span><span class="pin-punto"></span><span class="pin-punto"></span><span class="pin-punto"></span>
           </div>
@@ -1270,6 +1278,11 @@
             <button type="button" class="btn-guardar" id="btn-guardar-pin-obligatorio">Guardar PIN nuevo y entrar</button>
           </div>
           <button type="button" class="btn-volver-fichar" id="btn-volver-fichar">Volver a Fichar</button>
+          <div class="pin-cuenta" id="pin-cuenta" hidden>
+            <p>Cuenta de Google conectada en este aparato:</p>
+            <p><strong id="pin-cuenta-email"></strong></p>
+            <button type="button" class="btn-volver-fichar" id="btn-pin-desconectar">Desconectar mi cuenta</button>
+          </div>
         </div>
       </section>
 
@@ -4677,6 +4690,11 @@
           document.getElementById("tab-admin").setAttribute("aria-selected", cual === "empleado" ? "false" : "true");
           if (cual === "admin") pintarAdmin();
           if (cual === "empleado-admin") pintarEmpleadoAdmin();
+          if (cual !== "empleado") {
+            var okDesconectada = document.getElementById("cuenta-desconectada-ok");
+            if (okDesconectada) okDesconectada.hidden = true;
+          }
+          if (cual === "pin") pintarPinCuentaYFabrica();
           if (cual === "pin") {
             // Al pedir el PIN de administrador, la pantalla baja sola hasta el
             // teclado del PIN: sin esto la vista cambiaba pero la página se
@@ -5356,6 +5374,39 @@
           var errEl = document.getElementById("google-error");
           errEl.textContent = googleErrorTexto;
           errEl.className = "form-error" + (googleErrorTexto ? " visible" : "");
+          pintarPinCuentaYFabrica();
+        }
+
+        // En la pantalla del PIN: aviso previo si el PIN aún es el de fábrica
+        // (0000 y después crear el personal) y salida sin PIN si hay cuenta
+        // Google conectada en este aparato. Desconectar no abre Administración.
+        function pintarPinCuentaYFabrica() {
+          var avisoFabrica = document.getElementById("pin-fabrica-aviso");
+          if (avisoFabrica) avisoFabrica.hidden = !ajustes.pinPendienteCambio;
+          var bloque = document.getElementById("pin-cuenta");
+          if (!bloque) return;
+          var email = (ajustes.google && ajustes.google.email) || "";
+          var hayCuenta = !!email && window.location.protocol !== "file:";
+          bloque.hidden = !hayCuenta;
+          if (hayCuenta) document.getElementById("pin-cuenta-email").textContent = email;
+        }
+
+        function desconectarCuentaGoogle() {
+          if (googleToken && window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.revoke) {
+            try { google.accounts.oauth2.revoke(googleToken, function () {}); } catch (e) {}
+          }
+          googleToken = null;
+          googleTokenExpira = 0;
+          nubeSalir();
+          // Desconectar desregistra al jefe en este aparato: la próxima vez que pulse
+          // la rueda dentada se le pedirá entrar con Google otra vez, antes del PIN.
+          // Y se olvida también la marca de PIN recordado de este aparato.
+          adminOlvidar();
+          ajustes.google.email = "";
+          guardarAjustes();
+          googleOkTexto = "";
+          googleErrorTexto = "";
+          pintarGoogle();
         }
 
         function pedirTokenGoogle(silencioso) {
@@ -5711,21 +5762,27 @@
           });
         });
         document.getElementById("btn-google-salir").addEventListener("click", function () {
-          if (googleToken && window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.revoke) {
-            try { google.accounts.oauth2.revoke(googleToken, function () {}); } catch (e) {}
+          desconectarCuentaGoogle();
+        });
+        // Salida desde la pantalla del PIN, sin entrar en Administración:
+        // desconecta la cuenta, limpia lo tecleado y vuelve a Fichar con
+        // confirmación visible. No desbloquea nada.
+        document.getElementById("btn-pin-desconectar").addEventListener("click", function () {
+          desconectarCuentaGoogle();
+          desbloqueado = false;
+          pinTecleado = "";
+          pintarPin();
+          document.getElementById("pin-error").className = "pin-error";
+          document.getElementById("pin-cambio-obligatorio").hidden = true;
+          var tarjetaPin = document.querySelector(".pin-tarjeta");
+          if (tarjetaPin) tarjetaPin.classList.remove("creando-pin");
+          mostrarVista("empleado");
+          pintar();
+          var okDesconectada = document.getElementById("cuenta-desconectada-ok");
+          if (okDesconectada) {
+            okDesconectada.hidden = false;
+            try { okDesconectada.scrollIntoView({ behavior: "auto", block: "start" }); } catch (eScrollOk) {}
           }
-          googleToken = null;
-          googleTokenExpira = 0;
-          nubeSalir();
-          // Desconectar desregistra al jefe en este aparato: la próxima vez que pulse
-          // la rueda dentada se le pedirá entrar con Google otra vez, antes del PIN.
-          // Y se olvida también la marca de PIN recordado de este aparato.
-          adminOlvidar();
-          ajustes.google.email = "";
-          guardarAjustes();
-          googleOkTexto = "";
-          googleErrorTexto = "";
-          pintarGoogle();
         });
 
         /* ---------- Desplegable «¿Quién eres?» ---------- */
@@ -8777,7 +8834,7 @@
         }
 
         (function novedadesSeguridad() {
-          var CLAVE_NOVEDADES = "control-horario-novedades-pin-2026-12-21";
+          var CLAVE_NOVEDADES = "control-horario-novedades-desconectar-2026-12-21";
           var visto = "";
           try { visto = localStorage.getItem(CLAVE_NOVEDADES) || ""; } catch (eNov) {}
           var bloque = document.getElementById("novedades-seguridad");
