@@ -950,7 +950,7 @@
     <main class="wrap">
       <div class="aviso-pin" id="novedades-seguridad" hidden>
         <strong>Novedades de seguridad</strong>
-        <p>En la pantalla del PIN de administración ahora se ve tu cuenta de Google conectada y puedes desconectarla sin entrar, y si tu PIN aún es el de fábrica la pantalla te dice antes que metas 0000 y después crearás tu PIN personal. La pantalla de crear el PIN de administración está reorganizada: primero la explicación, luego las dos casillas y el botón, sin el teclado gigante encima. Ahora cada empleado solo ve sus fichajes y sus vacaciones tras escribir su PIN, crear el PIN exige el enlace personal de invitación por correo, tras varios PIN fallidos hay que esperar, el PIN de administración ya no puede ser 0000 y la administración se bloquea sola a los 30 minutos. Los PIN antiguos ya no valen: cada empleado crea uno nuevo desde su invitación personal. Si eres el jefe, entra con Google una vez para que tu empresa se actualice en la nube y envía la invitación a todos tus empleados.</p>
+        <p>La pantalla del PIN de administración ahora dice solo lo justo, sin párrafos largos. En esa pantalla se ve tu cuenta de Google conectada y puedes desconectarla sin entrar, y si tu PIN aún es el de fábrica la pantalla te dice antes que metas 0000 y después crearás tu PIN personal. La pantalla de crear el PIN de administración está reorganizada: primero la explicación, luego las dos casillas y el botón, sin el teclado gigante encima. Ahora cada empleado solo ve sus fichajes y sus vacaciones tras escribir su PIN, crear el PIN exige el enlace personal de invitación por correo, tras varios PIN fallidos hay que esperar, el PIN de administración ya no puede ser 0000 y la administración se bloquea sola a los 30 minutos. Los PIN antiguos ya no valen: cada empleado crea uno nuevo desde su invitación personal. Si eres el jefe, entra con Google una vez para que tu empresa se actualice en la nube y envía la invitación a todos tus empleados.</p>
         <button type="button" class="btn-guardar" id="btn-novedades-ok">Entendido</button>
       </div>
       <div class="empresa-portada" id="empresa-portada" hidden>
@@ -1009,7 +1009,7 @@
         <div class="fichar-pin" id="fichar-pin" hidden>
           <h2 class="paso" id="fichar-pin-titulo">2. Escribe tu PIN</h2>
           <p class="pin-texto" id="fichar-pin-texto">Escribe tu PIN de 4 cifras para fichar</p>
-          <p class="pin-ayuda" id="fichar-pin-ayuda">Si lo has olvidado, el jefe puede resetearlo en Administración y enviarte una invitación nueva por correo para que crees uno nuevo desde ese enlace.</p>
+          <p class="pin-ayuda" id="fichar-pin-ayuda">¿Lo has olvidado? Pide a tu jefe una invitación nueva.</p>
           <div class="pin-puntos" id="fichar-pin-puntos" aria-hidden="true">
             <span class="pin-punto"></span><span class="pin-punto"></span><span class="pin-punto"></span><span class="pin-punto"></span>
           </div>
@@ -1243,9 +1243,8 @@
       <section id="vista-pin" aria-label="Acceso a administración con PIN" hidden>
         <h2 class="paso">Administración protegida con PIN</h2>
         <div class="tarjeta pin-tarjeta">
-          <p class="pin-texto">Escribe el PIN de 4 cifras para entrar</p>
-          <p class="pin-ayuda">Solo puede entrar quien sepa el PIN. La administración queda abierta en esta pestaña durante 30 minutos y después se bloquea sola y vuelve a pedir el PIN. Si compartes el aparato, bloquea la administración al terminar con el botón «Bloquear administración», al final de Administración.</p>
-          <p class="pin-ayuda" id="pin-fabrica-aviso" hidden>Tu PIN aún es el de fábrica: mete 0000 y después crearás tu PIN personal.</p>
+          <p class="pin-texto">Escribe tu PIN de 4 cifras</p>
+          <p class="pin-ayuda" id="pin-fabrica-aviso" hidden>PIN de fábrica: mete 0000 y crearás tu PIN personal.</p>
           <div class="pin-puntos" id="pin-puntos" aria-hidden="true">
             <span class="pin-punto"></span><span class="pin-punto"></span><span class="pin-punto"></span><span class="pin-punto"></span>
           </div>
@@ -1265,7 +1264,7 @@
             <span></span>
           </div>
           <div id="pin-cambio-obligatorio" hidden>
-            <p class="pin-ayuda"><strong>Este PIN es el de fábrica (0000) y ya no vale para entrar.</strong> Crea ahora un PIN nuevo de 4 cifras que solo sepas tú. Sin cambiarlo no se puede entrar en Administración.</p>
+            <p class="pin-ayuda"><strong>El 0000 ya no vale.</strong> Crea tu PIN personal de 4 cifras.</p>
             <div class="campo">
               <label for="pin-oblig-1">PIN nuevo (4 cifras)</label>
               <input class="pin-input" id="pin-oblig-1" type="password" inputmode="numeric" autocomplete="off" maxlength="4" />
@@ -4902,17 +4901,17 @@
             texto.textContent = pinPasoCrear === 1
               ? "Hola, " + nombre + ". Crea tu PIN de 4 cifras"
               : "Repite tu PIN para confirmar";
-            ayuda.textContent = "Este PIN lo eliges tú y solo lo sabes tú. Lo necesitarás cada vez que fiches.";
+            ayuda.textContent = "Solo lo sabes tú. Lo usarás para fichar.";
           } else if (pinModo === "cambiar") {
             titulo.textContent = "2. Cambia tu PIN";
             if (pinPasoCambiar === "actual") texto.textContent = "Escribe tu PIN actual";
             else if (pinPasoCambiar === "nuevo1") texto.textContent = "Escribe tu PIN nuevo de 4 cifras";
             else texto.textContent = "Repite tu PIN nuevo para confirmar";
-            ayuda.textContent = "El PIN nuevo lo eliges tú y solo lo sabes tú.";
+            ayuda.textContent = "Solo lo sabes tú.";
           } else {
             titulo.textContent = "2. Escribe tu PIN";
             texto.textContent = "Hola, " + nombre + ". Escribe tu PIN de 4 cifras para fichar";
-            ayuda.textContent = "Si lo has olvidado, el jefe puede resetearlo en Administración y enviarte una invitación nueva por correo para que crees uno nuevo desde ese enlace.";
+            ayuda.textContent = "¿Lo has olvidado? Pide a tu jefe una invitación nueva.";
           }
         }
         var pinFicharComprobando = false;
@@ -8834,7 +8833,7 @@
         }
 
         (function novedadesSeguridad() {
-          var CLAVE_NOVEDADES = "control-horario-novedades-desconectar-2026-12-21";
+          var CLAVE_NOVEDADES = "control-horario-novedades-texto-pin-2026-12-21";
           var visto = "";
           try { visto = localStorage.getItem(CLAVE_NOVEDADES) || ""; } catch (eNov) {}
           var bloque = document.getElementById("novedades-seguridad");
