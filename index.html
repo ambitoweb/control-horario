@@ -226,6 +226,25 @@
         padding: 12px 16px; font-size: 18px; font-weight: 600;
       }
       .pin-error.visible { display: block; }
+      /* Teclado del PIN fijo (Pedro, 21-12-2026: «sube y baja y te hace
+         fallar»): el aviso de encima del teclado reserva siempre su hueco
+         (4 líneas) y solo se hace visible/invisible; los textos de encima
+         reservan dos líneas. Teclear, fallar o cambiar de paso ya no
+         desplaza el teclado ni un píxel. */
+      .pin-tarjeta .pin-error, .fichar-pin .pin-error {
+        display: block; visibility: hidden; min-height: 132px;
+      }
+      .pin-tarjeta .pin-error.visible, .fichar-pin .pin-error.visible { visibility: visible; }
+      .pin-tarjeta .pin-texto, .fichar-pin .pin-texto { min-height: 60px; }
+      .fichar-pin .pin-ayuda { min-height: 51px; }
+      .pin-tarjeta .pin-ayuda { min-height: 27px; }
+      #pin-fabrica-aviso[hidden] { display: block; visibility: hidden; }
+      #pin-fabrica-aviso { min-height: 54px; }
+      .pin-tarjeta, .fichar-pin { overflow-anchor: none; }
+      .teclado button {
+        touch-action: manipulation; user-select: none;
+        -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+      }
       .teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; margin: 22px auto 0; }
       .teclado button {
         min-height: 76px; border-radius: 0; cursor: pointer;
@@ -977,7 +996,7 @@
     <main class="wrap">
       <div class="aviso-pin" id="novedades-seguridad" hidden>
         <strong>Novedades de seguridad</strong>
-        <p>La ⓘ de cada sección va a la izquierda de su título, como en todas: tócala y ves toda la explicación de esa sección. Dentro ya no hay ninguna ⓘ. La letra de Administración es un poco más pequeña. Administración y la pantalla del PIN ahora dicen solo lo justo, sin párrafos largos. Cada empleado solo ve lo suyo tras su PIN, y crear el PIN exige su invitación por correo. El PIN de administración ya no puede ser 0000. Los PIN antiguos no valen: cada empleado crea uno nuevo desde su invitación. Si eres el jefe, entra con Google una vez y envía la invitación a todos.</p>
+        <p>El teclado del PIN ya no se mueve al teclear, al crear tu PIN la app avisa mientras se guarda y al meter tu PIN te lleva sola al botón de entrar. Si tu enlace de invitación ya no vale, te lo dice antes de teclear: pide a tu jefe que lo reenvíe y abre el enlace nuevo. La ⓘ de cada sección va a la izquierda de su título. Crear el PIN exige la invitación personal por correo y el PIN de administración ya no puede ser 0000.</p>
         <button type="button" class="btn-guardar" id="btn-novedades-ok">Entendido</button>
       </div>
       <div class="empresa-portada" id="empresa-portada" hidden>
@@ -3807,6 +3826,11 @@
             sel.setAttribute("data-firma", firma);
           }
           sel.value = empleadoActual || "";
+          // Con enlace personal de invitación el nombre queda fijo en el
+          // invitado: si hay dos empleados con el mismo nombre, elegir el
+          // otro haría fallar la creación del PIN una y otra vez.
+          sel.disabled = !!(typeof invitacionPendiente !== "undefined" && invitacionPendiente &&
+            empleadoActual === invitacionPendiente.empleadoId && fichajeId !== empleadoActual);
           sel.hidden = ajustes.empleados.length === 0;
           document.getElementById("sin-empleados").hidden = ajustes.empleados.length > 0;
 
@@ -4168,6 +4192,15 @@
            empleado queda en la cola de pendientes para subirse solo al entrar. */
         function guardarEnNubeYEnviarInvitacion(emp) {
           if (!emp || !emp.correo) return;
+          // Cada envío lleva un enlace nuevo: si el anterior se cortó en el
+          // correo o ya no vale, reenviar no repite el mismo enlace roto.
+          // El resumen nuevo sube a la nube antes de que salga el correo
+          // (subirEmpleadoNube), así que enlace y nube siempre coinciden.
+          if (!pinSeguroCreadoDe(emp)) {
+            emp.invToken = aleatorioHex(24);
+            emp.invHash = "";
+            guardarAjustes();
+          }
           var esNuevo = ultimoAnadidoId === emp.id;
           if (esNuevo) {
             document.getElementById("nuevo-invitacion-texto").textContent = "Guardando a " + emp.nombre + " en la nube de tu empresa…";
@@ -4789,6 +4822,32 @@
             puntos[i].className = "pin-punto" + (i < pinTecleado.length ? " lleno" : "");
           }
         }
+        // Al completar el PIN y entrar, un solo movimiento suave hasta el
+        // botón de entrar (Pedro, 21-12-2026): mientras se teclea nada se
+        // mueve; al entrar, la pantalla lleva sola al botón y lo enfoca,
+        // sin buscarlo ni bajar a mano. En Administración, a su primera
+        // sección. Si el PIN falla, no hay movimiento.
+        function llevarAlBotonDeEntrar(esAdmin) {
+          setTimeout(function () {
+            var destino = null;
+            if (esAdmin) {
+              destino = document.querySelector("#vista-admin .cab-plegable");
+            } else {
+              var ids = ["btn-entrar", "btn-volver", "btn-pausa", "btn-salir"];
+              for (var i = 0; i < ids.length && !destino; i++) {
+                var b = document.getElementById(ids[i]);
+                if (b && !b.hidden && !b.disabled && b.offsetParent !== null) destino = b;
+              }
+            }
+            if (!destino) return;
+            var reducirMov = false;
+            try { reducirMov = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (eMovEntrar) {}
+            try { destino.scrollIntoView({ behavior: reducirMov ? "auto" : "smooth", block: "center" }); } catch (eScrollEntrar) {}
+            setTimeout(function () {
+              try { destino.focus({ preventScroll: true }); } catch (eFocoEntrar) {}
+            }, reducirMov ? 80 : 450);
+          }, 60);
+        }
         var pinAdminComprobando = false;
         function pinPulsar(digito) {
           var errorEl = document.getElementById("pin-error");
@@ -4835,6 +4894,7 @@
               adminRecordar();
               pintar();
               mostrarVista("admin");
+              llevarAlBotonDeEntrar(true);
             } else {
               var espera = registrarFalloPin("admin");
               errorEl.textContent = espera ? textoBloqueoPin(espera) : "PIN incorrecto, inténtalo de nuevo";
@@ -4995,7 +5055,9 @@
             texto.textContent = pinPasoCrear === 1
               ? "Hola, " + nombre + ". Crea tu PIN de 4 cifras"
               : "Repite tu PIN para confirmar";
-            ayuda.textContent = "Solo lo sabes tú. Lo usarás para fichar.";
+            ayuda.textContent = ((empresaActual || empresaRecordada) && !codigoInvitacionPara(emp))
+              ? "Abre tu enlace personal de invitación del correo para crear tu PIN."
+              : "Solo lo sabes tú. Lo usarás para fichar.";
           } else if (pinModo === "cambiar") {
             titulo.textContent = "2. Cambia tu PIN";
             if (pinPasoCambiar === "actual") texto.textContent = "Escribe tu PIN actual";
@@ -5014,6 +5076,14 @@
           errorEl.className = "pin-error";
           if (pinFicharComprobando) return;
           var empPrevio = empleadoPorId(empleadoActual);
+          // Sin invitación personal no se teclea en balde: se avisa antes
+          // de la primera cifra, no tras meter el PIN entero dos veces.
+          if (empPrevio && pinModo === "crear" && (empresaActual || empresaRecordada) &&
+              !codigoInvitacionPara(empPrevio)) {
+            errorEl.textContent = "Abre tu enlace personal de invitación del correo. El QR del local no vale para crear el PIN.";
+            errorEl.className = "pin-error visible";
+            return;
+          }
           if (empPrevio && pinModo !== "crear") {
             var restantePrevio = bloqueoPinRestante("emp:" + empPrevio.id);
             if (restantePrevio > 0) {
@@ -5054,7 +5124,10 @@
               pinTemporal = "";
               pinPasoCrear = 1;
               pinFicharComprobando = true;
+              errorEl.textContent = "Creando tu PIN… espera un momento.";
+              errorEl.className = "pin-error visible";
               fijarPinEmpleado(emp, pinNuevoCrear).then(function () {
+                errorEl.className = "pin-error";
                 pinFicharComprobando = false;
                 registrarAciertoPin("emp:" + emp.id);
                 pinModo = "entrar";
@@ -5062,6 +5135,7 @@
                 mensaje = "✔ Tu PIN ya está creado. A partir de ahora ficha con él.";
                 trasEntrarEmpleado(emp);
                 pintar();
+                llevarAlBotonDeEntrar(false);
               }, function (eCrear) {
                 pinFicharComprobando = false;
                 fallo((eCrear && eCrear.mensaje) || "No se ha podido crear tu PIN. Inténtalo otra vez.");
@@ -5101,12 +5175,16 @@
               pinTemporal = "";
               pinPasoCambiar = "actual";
               pinFicharComprobando = true;
+              errorEl.textContent = "Cambiando tu PIN… espera un momento.";
+              errorEl.className = "pin-error visible";
               fijarPinEmpleado(emp, pinNuevoCambiar).then(function () {
+                errorEl.className = "pin-error";
                 pinFicharComprobando = false;
                 pinModo = "entrar";
                 cambiandoPin = false;
                 mensaje = "✔ Tu PIN ha cambiado. La próxima vez ficha con el PIN nuevo.";
                 pintar();
+                llevarAlBotonDeEntrar(false);
               }, function (eCambiar) {
                 pinFicharComprobando = false;
                 fallo((eCambiar && eCambiar.mensaje) || "No se ha podido cambiar tu PIN. Inténtalo otra vez.");
@@ -5133,6 +5211,7 @@
               pintarPinFichar();
               trasEntrarEmpleado(emp);
               pintar();
+              llevarAlBotonDeEntrar(false);
             } else {
               falloPin("PIN incorrecto, inténtalo de nuevo");
             }
@@ -7323,18 +7402,21 @@
           // invitación (R1), aunque el directorio viejo no lo marcara: las
           // reglas rechazan crear sin invHash y sin prueba.
           if (creando && !codigoInvitacionPara(emp)) {
-            return Promise.reject({ mensaje: "Para crear tu PIN necesitas el enlace personal de invitación que te ha enviado tu jefe por correo. El QR del local no vale para crear el PIN." });
+            return Promise.reject({ mensaje: "Abre tu enlace personal de invitación del correo. El QR del local no vale para crear el PIN." });
           }
           return esperarSesionNube(8000).then(function (haySesion) {
-            if (!haySesion) throw { mensaje: "No hay conexión con tu empresa ahora mismo. Conéctate a internet e inténtalo otra vez." };
+            if (!haySesion) throw { mensaje: "Sin conexión con tu empresa. Conéctate a internet e inténtalo otra vez." };
             return crearHashPin(pin).then(function (h) {
               if (!h.iter) throw { mensaje: "Este navegador no puede crear un PIN seguro. Abre la app desde su dirección https." };
               var lote = fbDb.batch();
               var camposEmp = {
                 pinHash: h.hash, pinSalt: h.sal, pinIter: h.iter, pinVersion: 2, pinCreado: true
               };
+              // Sin nombre ni puesto: las reglas solo dejan al empleado
+              // tocar pinCreado/pinSalt/pinIter/requiereInvitacion en su
+              // directorio; si el nombre o el puesto difirieran un pelo,
+              // el lote entero sería rechazado y el PIN no se crearía.
               var camposDir = {
-                nombre: emp.nombre || "", puesto: emp.puesto || "",
                 pinCreado: true, pinSalt: h.sal, pinIter: h.iter, requiereInvitacion: false
               };
               if (creando) {
@@ -7374,8 +7456,8 @@
               var codigo = String((e && e.code) || "");
               if (codigo.indexOf("permission-denied") >= 0) {
                 throw { mensaje: creando
-                  ? "La empresa no ha aceptado crear el PIN. Abre la app desde el enlace personal de invitación de tu correo; si ya lo hiciste, pide a tu jefe que te lo reenvíe."
-                  : "La empresa no ha aceptado cambiar el PIN. Vuelve a entrar con tu PIN actual e inténtalo otra vez." };
+                  ? "Ese enlace ya no vale. Pide a tu jefe que reenvíe la invitación y abre el enlace nuevo."
+                  : "No se ha aceptado el cambio. Entra con tu PIN actual e inténtalo otra vez." };
               }
               throw { mensaje: "No se ha podido guardar el PIN. Revisa tu conexión e inténtalo otra vez." };
             });
@@ -8927,7 +9009,7 @@
         }
 
         (function novedadesSeguridad() {
-          var CLAVE_NOVEDADES = "control-horario-novedades-info-titulo-2026-12-21";
+          var CLAVE_NOVEDADES = "control-horario-novedades-teclado-pin-2026-12-21";
           var visto = "";
           try { visto = localStorage.getItem(CLAVE_NOVEDADES) || ""; } catch (eNov) {}
           var bloque = document.getElementById("novedades-seguridad");
