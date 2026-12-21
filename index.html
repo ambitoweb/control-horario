@@ -950,7 +950,7 @@
     <main class="wrap">
       <div class="aviso-pin" id="novedades-seguridad" hidden>
         <strong>Novedades de seguridad</strong>
-        <p>La pantalla del PIN de administración ahora dice solo lo justo, sin párrafos largos. En esa pantalla se ve tu cuenta de Google conectada y puedes desconectarla sin entrar, y si tu PIN aún es el de fábrica la pantalla te dice antes que metas 0000 y después crearás tu PIN personal. La pantalla de crear el PIN de administración está reorganizada: primero la explicación, luego las dos casillas y el botón, sin el teclado gigante encima. Ahora cada empleado solo ve sus fichajes y sus vacaciones tras escribir su PIN, crear el PIN exige el enlace personal de invitación por correo, tras varios PIN fallidos hay que esperar, el PIN de administración ya no puede ser 0000 y la administración se bloquea sola a los 30 minutos. Los PIN antiguos ya no valen: cada empleado crea uno nuevo desde su invitación personal. Si eres el jefe, entra con Google una vez para que tu empresa se actualice en la nube y envía la invitación a todos tus empleados.</p>
+        <p>Administración y la pantalla del PIN ahora dicen solo lo justo, sin párrafos largos. Cada empleado solo ve lo suyo tras su PIN, y crear el PIN exige su invitación por correo. El PIN de administración ya no puede ser 0000. Los PIN antiguos no valen: cada empleado crea uno nuevo desde su invitación. Si eres el jefe, entra con Google una vez y envía la invitación a todos.</p>
         <button type="button" class="btn-guardar" id="btn-novedades-ok">Entendido</button>
       </div>
       <div class="empresa-portada" id="empresa-portada" hidden>
@@ -1122,7 +1122,7 @@
               </span></span>
               <span class="skin-info">
                 <span class="skin-nombre">6 · Minimalista OpenBot</span>
-                <span class="skin-desc">El diseño de ahora: blanco, una línea fina y un solo botón negro.</span>
+                <span class="skin-desc">Blanco, línea fina, botón negro.</span>
                 <span class="skin-swatches" aria-hidden="true"><i style="background:#FFFFFF"></i><i style="background:#000000"></i><i style="background:#E5E5E5"></i></span>
                 <span class="skin-estado">En uso</span>
               </span>
@@ -1137,7 +1137,7 @@
               </span></span>
               <span class="skin-info">
                 <span class="skin-nombre">1 · Amarillo folleto</span>
-                <span class="skin-desc">Amarillo fuerte y letras enormes: se lee desde la otra punta del local.</span>
+                <span class="skin-desc">Amarillo fuerte, letras enormes.</span>
                 <span class="skin-swatches" aria-hidden="true"><i style="background:#FFD400"></i><i style="background:#111111"></i><i style="background:#FFFFFF"></i></span>
                 <span class="skin-estado">Pulsa para usarlo</span>
               </span>
@@ -1152,7 +1152,7 @@
               </span></span>
               <span class="skin-info">
                 <span class="skin-nombre">2 · Reloj industrial oscuro</span>
-                <span class="skin-desc">Un marcador de fábrica oscuro, con el sello en ámbar.</span>
+                <span class="skin-desc">Marcador oscuro, sello ámbar.</span>
                 <span class="skin-swatches" aria-hidden="true"><i style="background:#0F172A"></i><i style="background:#F59E0B"></i><i style="background:#E2E8F0"></i></span>
                 <span class="skin-estado">Pulsa para usarlo</span>
               </span>
@@ -1169,7 +1169,7 @@
               </span></span>
               <span class="skin-info">
                 <span class="skin-nombre">5 · Ticket de papel</span>
-                <span class="skin-desc">Como el ticket de la caja de toda la vida: papel, tinta y sello rojo.</span>
+                <span class="skin-desc">Papel, tinta y sello rojo.</span>
                 <span class="skin-swatches" aria-hidden="true"><i style="background:#FAF6EF"></i><i style="background:#1A1A1A"></i><i style="background:#B91C1C"></i></span>
                 <span class="skin-estado">Pulsa para usarlo</span>
               </span>
@@ -1184,7 +1184,7 @@
               </span></span>
               <span class="skin-info">
                 <span class="skin-nombre">7 · Turno de noche</span>
-                <span class="skin-desc">Pensado para verse a oscuras: neón suave sobre violeta profundo.</span>
+                <span class="skin-desc">Neón suave sobre violeta.</span>
                 <span class="skin-swatches" aria-hidden="true"><i style="background:#1E1B4B"></i><i style="background:#E879F9"></i><i style="background:#22D3EE"></i></span>
                 <span class="skin-estado">Pulsa para usarlo</span>
               </span>
@@ -1303,7 +1303,7 @@
 
         <div class="aviso-pin" id="aviso-pin" hidden>
           <strong>Cambia el PIN cuanto antes</strong>
-          <p>El PIN de fábrica 0000 ya no vale para entrar. Crea un PIN nuevo que solo sepas tú.</p>
+          <p>El 0000 ya no vale. Crea tu PIN nuevo.</p>
           <div class="campo">
             <label for="pin-nuevo-1">PIN nuevo (4 cifras)</label>
             <input class="pin-input" id="pin-nuevo-1" type="password" inputmode="numeric" autocomplete="off" maxlength="4" />
@@ -1316,7 +1316,7 @@
           <button type="button" class="btn-guardar" id="btn-guardar-pin-aviso">Guardar PIN</button>
                   </div>
 
-        <div class="pin-ok" id="pin-ok" hidden>✔ PIN cambiado y guardado. La administración se bloqueará sola a los 30 minutos y volverá a pedir el PIN.</div>
+        <div class="pin-ok" id="pin-ok" hidden>✔ PIN cambiado y guardado.</div>
 
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-equipo"><span>El equipo hoy</span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-equipo" hidden>
@@ -1338,14 +1338,14 @@
           </div>
           <p class="reg-info" id="reg-info" role="status"></p>
           <div class="acciones">
-            <button type="button" class="fichar entrar" id="btn-excel">Descargar en Excel<small>Archivo con fecha, empleado, tipo de fichaje y hora, y los puntos negativos del periodo con su descuento del extra</small></button>
-            <button type="button" class="fichar" id="btn-csv">Descargar en CSV<small>El mismo contenido, para Google Sheets, con los puntos negativos y el descuento del extra</small></button>
+            <button type="button" class="fichar entrar" id="btn-excel">Descargar en Excel<small>Fichajes y puntos negativos del periodo</small></button>
+            <button type="button" class="fichar" id="btn-csv">Descargar en CSV<small>Lo mismo, para Google Sheets</small></button>
           </div>
           <h3 style="margin:30px 0 6px; font-size:22px; font-weight:600;">Informe de retrasos</h3>
-          <p class="pin-ayuda" style="margin-bottom:6px;">Por cada empleado: cuántas veces ha llegado tarde en las fechas de arriba, cuántos minutos tarde cada vez y el total de minutos. Llegar tarde es fichar la primera entrada más de 5 minutos después de la hora de entrada de su horario; sin horario ese día no se puede saber y no cuenta. Este informe es solo para ti, el administrador: el empleado no lo ve.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Tarde = primera entrada más de 5 min después de su hora. Solo lo ves tú.</p>
           <div id="informe-retrasos-lista"></div>
           <div class="acciones" style="margin-top:14px;">
-            <button type="button" class="fichar entrar" id="btn-retrasos-excel">Descargar informe de retrasos en Excel<small>Una fila por llegada tarde, con los minutos de cada vez, y el resumen por empleado</small></button>
+            <button type="button" class="fichar entrar" id="btn-retrasos-excel">Descargar informe de retrasos en Excel<small>Una fila por llegada tarde y resumen por empleado</small></button>
             <button type="button" class="fichar" id="btn-retrasos-csv">Descargar informe de retrasos en CSV<small>El mismo informe, para Google Sheets</small></button>
           </div>
           <div class="campo" style="margin-top:22px;">
@@ -1354,26 +1354,26 @@
           </div>
           <p class="form-error" id="reg-error"></p>
           <button type="button" class="btn-guardar" id="btn-enviar-correo">Enviar por correo</button>
-          <p class="nota-final">Al pulsar «Enviar por correo» se abre tu app de correo con el destinatario, el asunto y el resumen ya escritos. Adjunta el archivo Excel que acabas de descargar. En la versión real ese envío irá con el archivo ya adjunto desde la app, sin tener que adjuntarlo a mano.</p>
-          <p class="nota-final">En la versión real los registros se guardan también en Google Sheets, en la hoja del jefe, y desde aquí se descargan cuando los pida Inspección de Trabajo.</p>
+          <p class="nota-final">Se abre tu correo con el texto escrito: adjunta el Excel descargado.</p>
+          <p class="nota-final">También se guardan en tu Google Sheets, para Inspección de Trabajo.</p>
         </div>
         </div>
 
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-vacaciones-admin"><span>Vacaciones</span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-vacaciones-admin" hidden>
         <div class="tarjeta" style="margin-top:0;">
-          <p style="margin:0 0 12px; font-size:18px;"><strong>Aquí marcas tú cómo son las vacaciones en tu empresa.</strong> Por ley tocan como mínimo <strong>30 días naturales al año</strong> —incluyen fines de semana y festivos— o <strong>22 días laborables</strong>, que es el mismo descanso contado solo con los días de trabajo. Si tu convenio da más días, pon los que toquen: estos ajustes son de la empresa, viajan por la nube de tu empresa como los demás ajustes y valen en todos los aparatos.</p>
+          <p style="margin:0 0 12px; font-size:18px;"><strong>Por ley: mínimo 30 días naturales o 22 laborables al año.</strong> Si tu convenio da más, pon los que toquen.</p>
           <h3 style="margin:26px 0 6px; font-size:22px; font-weight:600;">Cómo se cuentan los días</h3>
-          <p class="pin-ayuda" style="margin-bottom:6px;">Elige una forma de contar y pon debajo los días al año que van con ella. Al cambiar de forma, el número se pone en el habitual de esa forma (30 o 22), pero puedes escribir otro.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Elige cómo se cuentan y los días al año.</p>
           <div class="modo-lista" id="vac-conteo-lista">
             <button type="button" class="modo-opcion vac-conteo-opcion" data-vac-conteo="naturales" aria-pressed="true">
               <span class="modo-nombre">Naturales</span>
-              <span class="modo-desc">Cuentan todos los días del calendario, también fines de semana y festivos. Lo habitual: 30 días al año.</span>
+              <span class="modo-desc">Cuentan todos los días. Lo habitual: 30 al año.</span>
               <span class="modo-estado">En uso</span>
             </button>
             <button type="button" class="modo-opcion vac-conteo-opcion" data-vac-conteo="laborables" aria-pressed="false">
               <span class="modo-nombre">Laborables</span>
-              <span class="modo-desc">Solo cuentan los días que el empleado trabaja según su horario (o de lunes a viernes si no tiene horario). Lo habitual: 22 días al año.</span>
+              <span class="modo-desc">Solo días de trabajo. Lo habitual: 22 al año.</span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
           </div>
@@ -1390,33 +1390,33 @@
           <div class="modo-lista" id="vac-coger-lista">
             <button type="button" class="modo-opcion vac-coger-opcion" data-vac-coger="sueltos" aria-pressed="true">
               <span class="modo-nombre">Días sueltos</span>
-              <span class="modo-desc">Cada empleado pide los días que quiera, juntos o sueltos: un día, tres, una semana…</span>
+              <span class="modo-desc">Días juntos o sueltos, como quiera.</span>
               <span class="modo-estado">En uso</span>
             </button>
             <button type="button" class="modo-opcion vac-coger-opcion" data-vac-coger="semanas" aria-pressed="false">
               <span class="modo-nombre">Solo semanas completas</span>
-              <span class="modo-desc">Las vacaciones se piden por semanas enteras: desde un lunes hasta un domingo, una o varias semanas seguidas.</span>
+              <span class="modo-desc">De lunes a domingo, semanas enteras.</span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
           </div>
           <p class="form-ok" id="vac-ajustes-ok" role="status"></p>
           <h3 style="margin:26px 0 6px; font-size:22px; font-weight:600;">Medios días</h3>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Tú decides si se pueden pedir medios días.</strong> Viene apagado: si lo dejas así, en el formulario del empleado solo sale el día completo. Si lo enciendes, el empleado podrá pedir también medio día, por la mañana o por la tarde, y cada medio día descuenta 0,5 de su saldo. Con «Solo semanas completas» los medios días no se ofrecen.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>¿Medios días?</strong> Cada medio día descuenta 0,5. Con semanas completas no se ofrecen.</p>
           <div class="modo-lista" id="medios-lista">
             <button type="button" class="modo-opcion medios-opcion" data-medios-val="si" aria-pressed="false">
               <span class="modo-nombre">Permitir medios días</span>
-              <span class="modo-desc">El empleado puede pedir el día completo o medio día (por la mañana o por la tarde).</span>
+              <span class="modo-desc">Día completo o medio día (mañana o tarde).</span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
             <button type="button" class="modo-opcion medios-opcion" data-medios-val="no" aria-pressed="true">
               <span class="modo-nombre">Solo días completos</span>
-              <span class="modo-desc">Como por defecto: las vacaciones se piden por días completos, sin medios días.</span>
+              <span class="modo-desc">Sin medios días.</span>
               <span class="modo-estado">En uso</span>
             </button>
           </div>
           <p class="form-ok" id="medios-ok" role="status"></p>
           <h3 style="margin:26px 0 6px; font-size:22px; font-weight:600;">Saldo de cada empleado</h3>
-          <p class="pin-ayuda" style="margin-bottom:6px;">Al aprobar una solicitud, sus días se descuentan solos del saldo de ese año, y el formulario del empleado no le deja pedir más días de los que le quedan. Si un empleado tiene unos días distintos de los de la empresa —por su convenio o su contrato—, escribe los suyos en su fila y pulsa su «Guardar»: deja la casilla vacía para que valgan los días de la empresa.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Al aprobar, los días se descuentan solos. ¿Días distintos para alguien? Escríbelos en su fila; vacío = los de la empresa.</p>
           <div id="vac-saldos-lista"></div>
           <p class="form-ok" id="vac-saldos-ok" role="status"></p>
         </div>
@@ -1425,8 +1425,8 @@
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-solicitudes"><span>Solicitudes<span class="sol-aviso" id="solicitudes-aviso" hidden></span></span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-solicitudes" hidden>
         <div class="tarjeta" style="margin-top:0;">
-          <p style="margin:0 0 12px; font-size:18px;"><strong>Las vacaciones que te pide tu equipo llegan aquí.</strong> Cuando un empleado solicita vacaciones desde su «Mi administración», la solicitud aparece en esta sección y junto a «Solicitudes», aquí arriba, verás cuántas tienes pendientes de responder: ese es el aviso, dentro de tu menú de Administración. No hace falta ningún correo, y llega en vivo, como los fichajes.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;">Aprueba o rechaza cada solicitud con una nota corta si quieres: el empleado verá tu respuesta en su pantalla. <strong>Un día de vacaciones aprobado no cuenta como «no fichar»</strong>: no quita puntos negativos, no cuenta como jornada incompleta ni como retraso, no se cierra automáticamente, y en Registros y en el Excel sale como «Vacaciones», para que el mes quede completo. Un medio día aprobado cuenta como medio día, no como jornada incompleta.</p>
+          <p style="margin:0 0 12px; font-size:18px;"><strong>Aquí llegan las vacaciones que pide tu equipo</strong>, en vivo y sin correo. El número junto a «Solicitudes» son las pendientes.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Aprueba o rechaza con una nota si quieres. <strong>Un día aprobado no cuenta como «no fichar»</strong> ni quita puntos; sale como «Vacaciones».</p>
           <h3 style="margin:26px 0 6px; font-size:22px; font-weight:600;">Solicitudes recibidas</h3>
           <div id="solicitudes-admin-lista"></div>
         </div>
@@ -1454,8 +1454,8 @@
             <label for="nuevo-horas">Horas de contrato al día</label>
             <input id="nuevo-horas" type="number" min="0.5" max="16" step="0.5" value="8" inputmode="decimal" />
           </div>
-          <p class="pin-ayuda" style="margin-bottom:14px;">El PIN para fichar lo crea el propio empleado desde su enlace personal de invitación por correo: tú no lo pones ni lo ves. Sin ese enlace no puede crear su PIN, ni siquiera con el QR del local.</p>
-          <p class="pin-ayuda" style="margin-bottom:14px;">El horario de cada día, si lo tiene, se pone después en la tarjeta del empleado, en esta misma sección. Sin horario, ficha y cubre sus horas de contrato.</p>
+          <p class="pin-ayuda" style="margin-bottom:14px;">Su PIN lo crea él desde la invitación por correo. Tú no lo ves.</p>
+          <p class="pin-ayuda" style="margin-bottom:14px;">El horario se pone después en su tarjeta. Sin horario, cubre sus horas de contrato.</p>
           <p class="form-error" id="nuevo-error"></p>
           <p class="form-ok" id="nuevo-ok"></p>
           <div class="invitacion" id="nuevo-invitacion" hidden>
@@ -1469,11 +1469,11 @@
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-turnos"><span>Calendario de turnos</span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-turnos" hidden>
         <div class="tarjeta" style="margin-top:0;">
-          <p style="margin:0 0 12px; font-size:18px;"><strong>Esto lo eliges tú, el administrador.</strong> Aquí está el calendario que faltaba: las semanas de cada empleado, con el turno que toca en cada una.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Las horas de mañana y de tarde se definen una sola vez, aquí abajo, para toda la empresa</strong>, y valen para todos por defecto. Después, a cada empleado le marcas cómo trabaja: <strong>siempre el mismo turno</strong> o <strong>semanas alternas</strong> —una de mañana y la siguiente de tarde—, diciendo en qué semana empieza y de qué turno.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;">En el calendario de cada empleado verás sus próximas semanas ya marcadas según su patrón. <strong>Si una semana concreta tiene que ser distinta</strong> —un cambio, unas vacaciones del compañero—, pulsa el turno de esa semana y cámbialo solo para esa semana: el resto sigue el patrón.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;">El turno vale <strong>de lunes a viernes</strong>. El sábado y el domingo manda el horario por días de la tarjeta del empleado, como hasta ahora. Y si un empleado es la excepción y trabaja con otras horas, en su bloque de abajo puedes ponerle las suyas: mandarán sobre las de la empresa solo para él.</p>
-          <p class="pin-ayuda">El turno de cada día es el que manda en todo lo demás: la cuenta atrás del empleado, las horas que tocan ese día, el cierre automático si está activado, los retrasos y los puntos se calculan con el turno que toque esa semana.</p>
+          <p style="margin:0 0 12px; font-size:18px;"><strong>El turno de cada empleado, semana a semana.</strong></p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Horas de mañana y tarde: una vez para toda la empresa. A cada empleado: <strong>siempre el mismo turno</strong> o <strong>semanas alternas</strong>.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">¿Una semana distinta? Pulsa su turno y cámbialo solo esa semana.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">El turno vale <strong>de lunes a viernes</strong>; el finde manda su horario por días. ¿Horas distintas para alguien? Ponlas en su bloque.</p>
+          <p class="pin-ayuda">Con el turno se calculan horas, retrasos y puntos.</p>
           <h3 style="margin:26px 0 6px; font-size:22px; font-weight:600;">Horas de los turnos (para toda la empresa)</h3>
           <div class="turno-empresa-fila">
             <span class="dia-nombre">Mañana</span>
@@ -1492,7 +1492,7 @@
           <p class="form-ok" id="turnos-empresa-ok" role="status"></p>
           <button type="button" class="btn-guardar" id="btn-guardar-turnos-empresa">Guardar horas de los turnos</button>
           <h3 style="margin:30px 0 6px; font-size:22px; font-weight:600;">Turno de cada empleado</h3>
-          <p class="pin-ayuda">Cada cambio que hagas aquí se guarda al momento. En el calendario, el turno con el borde marcado es una semana cambiada a mano; los demás siguen el patrón del empleado.</p>
+          <p class="pin-ayuda">Cada cambio se guarda al momento. Borde marcado = semana cambiada a mano.</p>
           <div id="turnos-empleados"></div>
         </div>
         </div>
@@ -1500,7 +1500,7 @@
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-empresa"><span>Mi empresa</span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-empresa" hidden>
         <div class="tarjeta" style="margin-top:0;">
-          <p class="pin-ayuda" style="margin-bottom:16px;">El nombre y el logo de tu empresa salen arriba en la portada de Fichar. Si no pones nada, la portada queda como siempre.</p>
+          <p class="pin-ayuda" style="margin-bottom:16px;">Nombre y logo salen en la portada de Fichar.</p>
           <div class="campo">
             <label for="empresa-nombre-input">Nombre de la empresa</label>
             <input id="empresa-nombre-input" type="text" autocomplete="off" />
@@ -1548,10 +1548,10 @@
         <div class="tarjeta" style="margin-top:0;">
           <div id="google-conectado" hidden>
             <p class="reg-info">Cuenta del jefe en este aparato: <strong id="google-email"></strong></p>
-            <p class="pin-ayuda" id="google-sesion-aviso" style="margin-bottom:14px;" hidden>Ahora mismo no hay sesión de Google abierta, así que Drive no se está actualizando. No hace falta para entrar como administrador: eso va con tu PIN. Si quieres seguir guardando en Drive, pulsa «Reconectar con Google».</p>
+            <p class="pin-ayuda" id="google-sesion-aviso" style="margin-bottom:14px;" hidden>Sin sesión de Google: Drive no se actualiza. Pulsa «Reconectar con Google».</p>
             <div class="acciones">
               <button type="button" class="fichar entrar" id="btn-google-reconectar" hidden>Reconectar con Google<small>Solo para seguir guardando en Google Drive</small></button>
-              <button type="button" class="fichar entrar" id="btn-google-guardar">Guardar ahora en Drive<small>Guarda la hoja de registros y la copia de seguridad ahora mismo</small></button>
+              <button type="button" class="fichar entrar" id="btn-google-guardar">Guardar ahora en Drive<small>Hoja de registros y copia de seguridad</small></button>
             </div>
             <button type="button" class="btn-borrar-emp" id="btn-google-salir" style="margin:14px 0 0;">Desconectar</button>
           </div>
@@ -1563,7 +1563,7 @@
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-aspecto"><span>Aspecto</span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-aspecto" hidden>
         <div class="tarjeta" style="margin-top:0;">
-          <p class="pin-ayuda" style="margin-bottom:16px;">Elige cómo se ve la app. Cada diseño lleva una miniatura de la pantalla de fichar tal y como quedará. Al pulsar uno, se aplica al momento en toda la app y queda guardado en este aparato.</p>
+          <p class="pin-ayuda" style="margin-bottom:16px;">Pulsa un diseño y se aplica al momento.</p>
           <div class="skin-lista" id="skin-lista">
             <button type="button" class="skin-opcion" data-skin-val="6" aria-pressed="true">
               <span class="mini-phone mini-6" aria-hidden="true"><span class="mini-scr">
@@ -1575,7 +1575,7 @@
               </span></span>
               <span class="skin-info">
                 <span class="skin-nombre">6 · Minimalista OpenBot</span>
-                <span class="skin-desc">El diseño de ahora: blanco, una línea fina y un solo botón negro.</span>
+                <span class="skin-desc">Blanco, línea fina, botón negro.</span>
                 <span class="skin-swatches" aria-hidden="true"><i style="background:#FFFFFF"></i><i style="background:#000000"></i><i style="background:#E5E5E5"></i></span>
                 <span class="skin-estado">En uso</span>
               </span>
@@ -1590,7 +1590,7 @@
               </span></span>
               <span class="skin-info">
                 <span class="skin-nombre">1 · Amarillo folleto</span>
-                <span class="skin-desc">Amarillo fuerte y letras enormes: se lee desde la otra punta del local.</span>
+                <span class="skin-desc">Amarillo fuerte, letras enormes.</span>
                 <span class="skin-swatches" aria-hidden="true"><i style="background:#FFD400"></i><i style="background:#111111"></i><i style="background:#FFFFFF"></i></span>
                 <span class="skin-estado">Pulsa para usarlo</span>
               </span>
@@ -1605,7 +1605,7 @@
               </span></span>
               <span class="skin-info">
                 <span class="skin-nombre">2 · Reloj industrial oscuro</span>
-                <span class="skin-desc">Un marcador de fábrica oscuro, con el sello en ámbar.</span>
+                <span class="skin-desc">Marcador oscuro, sello ámbar.</span>
                 <span class="skin-swatches" aria-hidden="true"><i style="background:#0F172A"></i><i style="background:#F59E0B"></i><i style="background:#E2E8F0"></i></span>
                 <span class="skin-estado">Pulsa para usarlo</span>
               </span>
@@ -1622,7 +1622,7 @@
               </span></span>
               <span class="skin-info">
                 <span class="skin-nombre">5 · Ticket de papel</span>
-                <span class="skin-desc">Como el ticket de la caja de toda la vida: papel, tinta y sello rojo.</span>
+                <span class="skin-desc">Papel, tinta y sello rojo.</span>
                 <span class="skin-swatches" aria-hidden="true"><i style="background:#FAF6EF"></i><i style="background:#1A1A1A"></i><i style="background:#B91C1C"></i></span>
                 <span class="skin-estado">Pulsa para usarlo</span>
               </span>
@@ -1637,7 +1637,7 @@
               </span></span>
               <span class="skin-info">
                 <span class="skin-nombre">7 · Turno de noche</span>
-                <span class="skin-desc">Pensado para verse a oscuras: neón suave sobre violeta profundo.</span>
+                <span class="skin-desc">Neón suave sobre violeta.</span>
                 <span class="skin-swatches" aria-hidden="true"><i style="background:#1E1B4B"></i><i style="background:#E879F9"></i><i style="background:#22D3EE"></i></span>
                 <span class="skin-estado">Pulsa para usarlo</span>
               </span>
@@ -1650,21 +1650,20 @@
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-modo-jornada"><span>Cómo se ven las horas</span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-modo-jornada" hidden>
         <div class="tarjeta" style="margin-top:0;">
-          <p style="margin:0 0 12px; font-size:18px;"><strong>Esto lo eliges tú, el administrador.</strong> Igual que eliges el aspecto en la sección de arriba, aquí eliges cómo quieres trabajar y cómo ven las horas tus empleados. El empleado no puede cambiarlo: ve lo que tú hayas dejado puesto aquí.</p>
-          <p class="pin-ayuda" style="margin-bottom:10px;">No cambia la forma de fichar —sigue siendo Entrar, Pausa, Volver y Salir— ni cambia las horas que tocan cada día. Solo cambia <strong>cómo se enseñan</strong> las horas ya fichadas en la pantalla del empleado y en «El equipo hoy».</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Si tu equipo hace jornada seguida</strong> (entra por la mañana y sale al terminar, con pausas cortas), deja «Total del día»: es lo más sencillo, un solo número.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Si tu equipo hace jornada partida</strong> (trabaja por la mañana, para a comer y vuelve por la tarde), elige «Por tramos»: además del total del día, cada empleado verá cuánto ha durado cada tramo por separado, por ejemplo cuánto ha hecho de mañana y cuánto de tarde. Así se comprueba de un vistazo si un tramo se ha quedado corto o largo, sin tener que restar horas a mano.</p>
-          <p class="pin-ayuda">Al pulsar una opción se aplica al momento para todos y queda guardada en este aparato. Puedes cambiar de una a otra cuando quieras: los fichajes guardados no se tocan, solo cambia cómo se muestran.</p>
+          <p style="margin:0 0 12px; font-size:18px;"><strong>Cómo ven las horas tus empleados.</strong> Solo lo cambias tú.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Jornada seguida: «Total del día».</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Jornada partida: «Por tramos».</p>
+          <p class="pin-ayuda">Se aplica al momento. Los fichajes no se tocan.</p>
           <div class="modo-lista" id="modo-lista">
             <button type="button" class="modo-opcion" data-modo-val="total" aria-pressed="true">
               <span class="modo-nombre">Total del día</span>
-              <span class="modo-desc">Como hasta ahora. Se ven los dos relojes de siempre —lo que te queda y lo que llevas— con un solo total para todo el día. Las pausas paran los relojes y al volver siguen donde estaban.</span>
+              <span class="modo-desc">Un solo total del día, con los dos relojes de siempre.</span>
               <span class="modo-ejemplo">Ejemplo — Hoy llevas trabajado <strong>5 h 45 min</strong> · Te quedan <strong>2 h 15 min</strong></span>
               <span class="modo-estado">En uso</span>
             </button>
             <button type="button" class="modo-opcion" data-modo-val="tramos" aria-pressed="false">
               <span class="modo-nombre">Por tramos</span>
-              <span class="modo-desc">Para jornada partida. Debajo de los dos relojes aparece el desglose de cada tramo con su hora de inicio, su hora de fin y cuánto ha durado. El total del día se sigue viendo igual, arriba.</span>
+              <span class="modo-desc">Total del día y cuánto duró cada tramo.</span>
               <span class="modo-ejemplo">Ejemplo — <strong>Mañana:</strong> 09:00–13:30 · <strong>4 h 30 min</strong><br /><strong>Tarde:</strong> 16:00–17:15 · <strong>1 h 15 min</strong><br />Total del día: <strong>5 h 45 min</strong></span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
@@ -1676,30 +1675,27 @@
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-puesto"><span>Puesto de fichaje</span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-puesto" hidden>
         <div class="tarjeta" style="margin-top:0;">
-          <p style="margin:0 0 12px; font-size:18px;"><strong>Esto lo eliges tú, el administrador.</strong> Dinos dónde vas a exponer la pantalla para fichar y la app trabajará de la forma que toca en ese aparato. El empleado no puede cambiarlo.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;">Haz esta elección <strong>en el aparato que hará de pantalla del local</strong>: al pulsar una opción, este aparato queda marcado como el puesto fijo. Los demás aparatos —los móviles de cada empleado, que abren su enlace de invitación— no son el puesto fijo y en ellos el QR del local no se ve, porque nadie se puede escanear el QR a sí mismo con su propio móvil.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Si el puesto fijo es una tablet o un ordenador</strong>, su pantalla enseña el QR del local en grande y cada trabajador lo escanea con su móvil al llegar.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Si el puesto fijo es un móvil del local</strong> (un móvil que se queda en el negocio solo para fichar), elige «Móvil del local»: aunque sea un móvil, en ese aparato el QR sí se ve, porque es la pantalla del local y no el móvil personal de nadie. En los móviles personales de los empleados el QR seguirá sin verse.</p>
-          <p class="pin-ayuda">Si en tu empresa cada uno ficha desde su propio móvil y no hay pantalla en el local, elige «Sin puesto fijo en este aparato».</p>
+          <p style="margin:0 0 12px; font-size:18px;"><strong>¿Dónde va la pantalla para fichar?</strong> Elige en ese aparato. El empleado no puede cambiarlo.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">En el puesto fijo se ve el QR del local; en los móviles personales, no.</p>
           <div class="modo-lista" id="puesto-lista">
             <button type="button" class="modo-opcion puesto-opcion" data-puesto-val="tablet" aria-pressed="false">
               <span class="modo-nombre">Tablet del local</span>
-              <span class="modo-desc">La pantalla para fichar es una tablet que se queda en el local. En este aparato se ve el QR del local en grande, para que cada trabajador lo escanee con su móvil.</span>
+              <span class="modo-desc">Tablet en el local, con el QR en grande.</span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
             <button type="button" class="modo-opcion puesto-opcion" data-puesto-val="movil" aria-pressed="false">
               <span class="modo-nombre">Móvil del local</span>
-              <span class="modo-desc">La pantalla para fichar es un móvil de la empresa que se queda en el local. Aunque sea un móvil, en este aparato el QR sí se ve: es la pantalla del local. En los móviles personales de los empleados, no.</span>
+              <span class="modo-desc">Móvil que se queda en el local, con el QR en grande.</span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
             <button type="button" class="modo-opcion puesto-opcion" data-puesto-val="pc" aria-pressed="false">
               <span class="modo-nombre">Ordenador con Windows</span>
-              <span class="modo-desc">La pantalla para fichar es el ordenador del local. En este aparato se ve el QR del local en grande, para que cada trabajador lo escanee con su móvil.</span>
+              <span class="modo-desc">Ordenador del local, con el QR en grande.</span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
             <button type="button" class="modo-opcion puesto-opcion" data-puesto-val="" aria-pressed="true">
               <span class="modo-nombre">Sin puesto fijo en este aparato</span>
-              <span class="modo-desc">Este aparato no es la pantalla del local: es un móvil personal o un aparato cualquiera. El QR del local solo se verá si el aparato no es un teléfono; en un teléfono no se ve, y queda el botón de escanear con la cámara.</span>
+              <span class="modo-desc">Este aparato no es la pantalla del local.</span>
               <span class="modo-estado">En uso</span>
             </button>
           </div>
@@ -1711,18 +1707,18 @@
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-puntos"><span>Puntos</span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-puntos" hidden>
         <div class="tarjeta" style="margin-top:0;">
-          <p style="margin:0 0 12px; font-size:18px;"><strong>Esto lo eliges tú, el administrador.</strong> Los puntos son un incentivo para que el equipo fiche en la app todos los días y en condiciones: cada día que un empleado completa su jornada —hace las horas que le tocan ese día, con su entrada y su salida fichadas— gana los puntos que pongas aquí, y se le van acumulando durante el mes.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;">Si llega a la meta del mes, consigue la recompensa. <strong>La recompensa la escribes tú, con tus palabras</strong>: no hay una lista fija de premios, porque cada empresa puede ofrecer lo suyo. Un restaurante puede poner una cena, una tienda un producto, o un día libre que le cubren los compañeros. Escríbela abajo tal y como quieras que la lea tu equipo: eso es lo que verá cada empleado junto a sus puntos.</p>
-          <p class="pin-ayuda">El empleado ve sus puntos del mes en su pantalla, debajo de los relojes, solo si activas los puntos aquí. Si los desactivas, no se ve nada y no se pierde ningún fichaje: los puntos se calculan siempre desde los fichajes guardados.</p>
+          <p style="margin:0 0 12px; font-size:18px;"><strong>Jornada completa = puntos.</strong> Se acumulan en el mes.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Al llegar a la meta, la recompensa que escribas abajo. La verá cada empleado con sus puntos.</p>
+          <p class="pin-ayuda">Solo se ven si activas los puntos.</p>
           <div class="modo-lista" id="puntos-lista">
             <button type="button" class="modo-opcion puntos-opcion" data-puntos-val="si" aria-pressed="false">
               <span class="modo-nombre">Puntos activados</span>
-              <span class="modo-desc">Cada empleado ve sus puntos del mes en su pantalla y aquí ves cuánto lleva cada uno.</span>
+              <span class="modo-desc">Cada uno ve los suyos; aquí ves cuánto lleva cada uno.</span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
             <button type="button" class="modo-opcion puntos-opcion" data-puntos-val="no" aria-pressed="true">
               <span class="modo-nombre">Puntos desactivados</span>
-              <span class="modo-desc">Como hasta ahora: nadie ve puntos en su pantalla.</span>
+              <span class="modo-desc">Nadie ve puntos.</span>
               <span class="modo-estado">En uso</span>
             </button>
           </div>
@@ -1736,18 +1732,18 @@
           </div>
           <div class="campo">
             <label for="puntos-recompensa">Recompensa al llegar a la meta (escríbela con tus palabras)</label>
-            <textarea id="puntos-recompensa" rows="3" placeholder="Por ejemplo: una cena para dos en el restaurante, un producto de la tienda a elegir, o un día libre que te cubren los compañeros"></textarea>
+            <textarea id="puntos-recompensa" rows="3" placeholder="Por ejemplo: una cena para dos"></textarea>
           </div>
 
           <h3 style="margin:30px 0 6px; font-size:22px; font-weight:600;">Puntos negativos: descontar del extra</h3>
-          <p class="pin-ayuda" style="margin-bottom:6px;">Es la opción al revés de los puntos de arriba. Igual que se ganan puntos por completar la jornada, se pueden <strong>quitar puntos por lo contrario</strong>: llegar tarde, no completar las horas del día o no fichar. Tú decides cuántos puntos quita cada motivo, como ya decides cuántos da la jornada completa.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;">Esos puntos negativos se convierten en euros y se descuentan <strong>solo del extra</strong> que definas abajo. Aquí abajo verás, por empleado, el total a descontar del extra este mes. <strong>El empleado, por defecto, no ve sus puntos negativos</strong>: solo los verá en su pantalla si activas la opción «El empleado puede ver sus puntos negativos» de más abajo, cuando decidas usarla.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;">Los puntos negativos del periodo y el descuento del extra que corresponde a cada empleado también salen en la exportación de Registros, en las columnas «Puntos negativos del periodo» y «Descuento del extra» del Excel y del CSV.</p>
-          <div class="aviso-extra"><strong>Importante: el descuento es solo sobre un extra o bonus voluntario que tu empresa haya definido</strong> —por ejemplo, el bonus de puntualidad—. <strong>Nunca se descuenta del salario base</strong>: ni esta app ni estos puntos tocan el sueldo. Si no hay extra definido, no pongas puntos negativos.</div>
+          <p class="pin-ayuda" style="margin-bottom:6px;">También se pueden <strong>quitar puntos</strong>: llegar tarde, no completar las horas o no fichar. Tú pones cuántos quita cada motivo.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Se descuentan <strong>solo del extra</strong> de abajo. Por defecto el empleado no los ve.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">También salen en el Excel y el CSV de Registros.</p>
+          <div class="aviso-extra"><strong>Solo del extra voluntario, nunca del salario base.</strong> Sin extra definido, no pongas puntos negativos.</div>
           <div class="modo-lista" id="puntos-neg-lista">
             <button type="button" class="modo-opcion puntos-neg-opcion" data-puntos-neg-val="si" aria-pressed="false">
               <span class="modo-nombre">Puntos negativos activados</span>
-              <span class="modo-desc">Se calculan los puntos negativos de cada empleado y aquí ves el total a descontar a cada uno. Que el empleado los vea o no en su pantalla lo decide la opción de visibilidad de justo debajo.</span>
+              <span class="modo-desc">Aquí ves el descuento de cada uno este mes.</span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
             <button type="button" class="modo-opcion puntos-neg-opcion" data-puntos-neg-val="no" aria-pressed="true">
@@ -1757,16 +1753,16 @@
             </button>
           </div>
           <h3 style="margin:26px 0 6px; font-size:22px; font-weight:600;">¿Lo ve el empleado?</h3>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Por defecto, el empleado no conoce sus puntos negativos</strong>: en su pantalla no aparece nada de puntos negativos, ni el número ni el descuento. Enciende esta opción solo cuando decidas usarla con el equipo: a partir de ese momento, y solo si los puntos negativos están activados, cada empleado verá en su pantalla sus puntos negativos del mes y lo que se le descuenta del extra. Tú, en Administración, los ves siempre.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Por defecto no los ve.</strong> Si lo enciendes, verá sus puntos negativos y su descuento. Tú los ves siempre.</p>
           <div class="modo-lista" id="puntos-vis-lista">
             <button type="button" class="modo-opcion puntos-vis-opcion" data-puntos-vis-val="si" aria-pressed="false">
               <span class="modo-nombre">El empleado puede ver sus puntos negativos</span>
-              <span class="modo-desc">Cada empleado ve en su pantalla sus puntos negativos del mes y el descuento de su extra.</span>
+              <span class="modo-desc">Ve sus puntos negativos y su descuento.</span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
             <button type="button" class="modo-opcion puntos-vis-opcion" data-puntos-vis-val="no" aria-pressed="true">
               <span class="modo-nombre">El empleado no ve sus puntos negativos</span>
-              <span class="modo-desc">Como por defecto: en la pantalla del empleado no aparece nada de puntos negativos. Solo los ves tú, aquí en Administración, y en la exportación de Registros.</span>
+              <span class="modo-desc">Solo los ves tú y salen en Registros.</span>
               <span class="modo-estado">En uso</span>
             </button>
           </div>
@@ -1794,14 +1790,14 @@
             <label for="puntos-extra-euros">Descuento por cada punto negativo (€)</label>
             <input id="puntos-extra-euros" type="number" min="0" max="1000" step="0.5" value="1" inputmode="decimal" />
           </div>
-          <p class="pin-ayuda">Cómo se calculan, siempre desde los fichajes guardados y solo sobre días ya terminados de este mes (hoy no cuenta, porque aún puede terminar bien; la llegada tarde de hoy sí se ve ya): <strong>llegar tarde</strong> es fichar la primera entrada más de 5 minutos después de la hora de entrada de su horario —sin horario ese día, este motivo no se puede aplicar—; <strong>no completar las horas</strong> es cerrar el día con entrada y salida pero con menos horas de las que tocaban; <strong>no fichar</strong> es un día con horario y ningún fichaje, o un día con la entrada pero sin la salida (o al revés). El descuento nunca pasa del importe del extra: como mucho, se pierde el extra entero, y el salario base queda intacto. Pon 0 puntos en un motivo si no quieres que ese motivo quite nada.</p>
+          <p class="pin-ayuda">Se calculan de los fichajes, en días ya terminados. Tarde = más de 5 min. El descuento nunca pasa del extra; pon 0 en un motivo para que no quite nada.</p>
           <p class="form-error" id="puntos-error"></p>
           <p class="form-ok" id="puntos-ok" role="status"></p>
           <button type="button" class="btn-guardar" id="btn-guardar-puntos">Guardar puntos</button>
           <h3 style="margin:26px 0 6px; font-size:22px; font-weight:600;">Puntos de este mes</h3>
           <div id="puntos-admin-lista"></div>
           <h3 style="margin:26px 0 6px; font-size:22px; font-weight:600;">Descuento del extra de este mes</h3>
-          <p class="pin-ayuda" style="margin-bottom:6px;">Lo que se descuenta a cada empleado de su extra voluntario por sus puntos negativos. Solo del extra, nunca del salario base.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Solo del extra, nunca del salario base.</p>
           <div id="puntos-neg-admin-lista"></div>
         </div>
         </div>
@@ -1809,20 +1805,20 @@
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-cierre"><span>Cierre automático de jornada</span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-cierre" hidden>
         <div class="tarjeta" style="margin-top:0;">
-          <p style="margin:0 0 12px; font-size:18px;"><strong>Esto lo eliges tú, el administrador.</strong> Es una opción: viene desactivada y solo se pone en marcha si la activas aquí. El empleado no puede cambiarla.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Si la activas</strong>, cuando un empleado completa las horas que le tocan ese día —las de su horario, o si no tiene horario, las de su contrato— su jornada se cierra sola en esa hora exacta, como si hubiera pulsado «Salir». En su lista de fichajes del día quedará escrito <strong>«Salida automática»</strong> con esa hora, para que se vea que el cierre lo hizo el sistema y no el empleado.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>El cierre lo escribe el aparato del propio empleado (tras entrar con su PIN) o el tuyo de jefe</strong>, con la opción activada, y el cierre se sincroniza a todos. La opción se guarda en la nube de tu empresa: al activarla aquí se enciende también en el aparato del empleado, que es donde corre su reloj. Ningún servidor cierra jornadas con la app cerrada en todas partes: hace falta que al menos un aparato de la empresa tenga la app abierta.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Si ese aparato está apagado o con la app cerrada</strong> cuando se cumplen las horas, no pasa nada: al abrir la app, la jornada se cierra con la hora exacta en que se cumplieron las horas, no con la hora de abrirla.</p>
-          <p class="pin-ayuda"><strong>Las horas de más no se borran nunca.</strong> El cierre automático cierra la jornada a su hora, pero no recorta nada: si el empleado sigue trabajando después, que pulse «Entrar» otra vez y ese tiempo se suma como <strong>horas extra</strong>, que verás abajo y en «El equipo hoy». Ese rato extra no lo cierra el automático: lo cierra el propio empleado con «Salir» cuando termine. El registro queda completo, tal y como ha pasado.</p>
+          <p style="margin:0 0 12px; font-size:18px;"><strong>Viene desactivado.</strong> Solo lo cambias tú.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Al completar sus horas, la jornada se cierra sola a esa hora: <strong>«Salida automática»</strong>.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">Lo cierra su aparato o el tuyo, con la app abierta en alguno.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;">¿App cerrada? Al abrirla se cierra con la hora exacta, no con la de abrirla.</p>
+          <p class="pin-ayuda"><strong>Las horas de más no se borran:</strong> «Entrar» otra vez y cuentan como extra; ese rato lo cierra él con «Salir».</p>
           <div class="modo-lista" id="cierre-lista">
             <button type="button" class="modo-opcion cierre-opcion" data-cierre-val="si" aria-pressed="false">
               <span class="modo-nombre">Cierre automático activado</span>
-              <span class="modo-desc">Al cumplirse las horas que tocan cada día, la jornada se cierra sola desde cualquier aparato de la empresa que la vea cumplida —el que dio la entrada, el del propio empleado o el del jefe— y queda marcada como «Salida automática».</span>
+              <span class="modo-desc">Se cierra sola al cumplir las horas: «Salida automática».</span>
               <span class="modo-estado">Pulsa para usarlo</span>
             </button>
             <button type="button" class="modo-opcion cierre-opcion" data-cierre-val="no" aria-pressed="true">
               <span class="modo-nombre">Cierre automático desactivado</span>
-              <span class="modo-desc">Como hasta ahora: cada jornada se cierra solo cuando el empleado pulsa «Salir».</span>
+              <span class="modo-desc">Cada uno cierra con «Salir».</span>
               <span class="modo-estado">En uso</span>
             </button>
           </div>
@@ -1834,10 +1830,10 @@
         </div>
 
         <button type="button" class="reiniciar" id="btn-bloquear-admin">Bloquear administración</button>
-        <p class="nota-final">La administración queda abierta en esta pestaña durante 30 minutos y después se bloquea sola y vuelve a pedir el PIN. Al bloquearla ahora, la próxima vez que pulses la rueda dentada te lo pedirá otra vez. Si compartes el aparato, bloquéala al terminar.</p>
+        <p class="nota-final">Se bloquea sola a los 30 minutos. Si compartes el aparato, bloquéala al terminar.</p>
 
         <button type="button" class="reiniciar" id="btn-reiniciar">Borrar datos de prueba</button>
-        <p class="nota-final">Al borrar, se eliminan todos los fichajes guardados en este dispositivo, para empezar de cero. Los empleados y el PIN se quedan como están.</p>
+        <p class="nota-final">Borra los fichajes de este aparato. Empleados y PIN se quedan.</p>
       </section>
 
       <footer class="pie-muestra" role="note">
@@ -2267,8 +2263,8 @@
           var res = document.getElementById("puesto-resumen");
           if (res) {
             res.textContent = ajustes.puestoFijoEste
-              ? "Ahora mismo: este aparato ES el puesto fijo (" + (PUESTO_NOMBRE[ajustes.puestoTipo] || "") + "). Aquí el QR del local se ve siempre, también en la pantalla de Fichar de este aparato."
-              : "Ahora mismo: este aparato NO es el puesto fijo. Si es un teléfono, el QR del local no se ve en él; si es una tablet o un ordenador, el QR se ve como hasta ahora.";
+              ? "Este aparato ES el puesto fijo (" + (PUESTO_NOMBRE[ajustes.puestoTipo] || "") + "): aquí se ve el QR."
+              : "Este aparato NO es el puesto fijo.";
           }
           var okEl = document.getElementById("puesto-ok");
           if (okEl) {
@@ -2848,9 +2844,9 @@
           var lista = document.getElementById("puntos-admin-lista");
           if (lista) {
             if (!ajustes.puntos.activo) {
-              lista.innerHTML = '<p class="vacio">Los puntos están desactivados: actívalos arriba para ver aquí cuánto lleva cada empleado este mes.</p>';
+              lista.innerHTML = '<p class="vacio">Puntos desactivados: actívalos arriba.</p>';
             } else if (!ajustes.empleados.length) {
-              lista.innerHTML = '<p class="vacio">Todavía no hay empleados: cuando haya jornadas completas fichadas, aquí saldrán los puntos de cada uno.</p>';
+              lista.innerHTML = '<p class="vacio">Sin empleados todavía.</p>';
             } else {
               lista.innerHTML = "";
               ajustes.empleados.forEach(function (emp) {
@@ -2874,11 +2870,11 @@
           var listaNeg = document.getElementById("puntos-neg-admin-lista");
           if (!listaNeg) return;
           if (!ajustes.puntos.negActivo) {
-            listaNeg.innerHTML = '<p class="vacio">Los puntos negativos están desactivados: actívalos arriba para ver aquí cuánto se descuenta del extra a cada empleado este mes.</p>';
+            listaNeg.innerHTML = '<p class="vacio">Puntos negativos desactivados: actívalos arriba.</p>';
             return;
           }
           if (!ajustes.empleados.length) {
-            listaNeg.innerHTML = '<p class="vacio">Todavía no hay empleados: cuando haya fichajes, aquí saldrá el descuento del extra de cada uno.</p>';
+            listaNeg.innerHTML = '<p class="vacio">Sin empleados todavía.</p>';
             return;
           }
           listaNeg.innerHTML = "";
@@ -3069,7 +3065,7 @@
           if (activoEl && activoEl.getAttribute && activoEl.getAttribute("data-sol-nota") !== null && lista.contains(activoEl)) return;
           var todas = (ajustes.solicitudes || []).slice().sort(function (a, b) { return (b.creadaEn || 0) - (a.creadaEn || 0); });
           if (!todas.length) {
-            lista.innerHTML = '<p class="vacio">Todavía no ha llegado ninguna solicitud. Cuando un empleado pida vacaciones desde su «Mi administración», aparecerá aquí y verás el aviso de pendientes junto a «Solicitudes».</p>';
+            lista.innerHTML = '<p class="vacio">Sin solicitudes todavía.</p>';
             return;
           }
           lista.innerHTML = "";
@@ -3177,7 +3173,7 @@
           if (!forzar && activoS && listaS.contains(activoS)) return;
           var anioS = parseInt(hoyClave().slice(0, 4), 10);
           if (!ajustes.empleados.length) {
-            listaS.innerHTML = '<p class="vacio">Todavía no hay empleados: añádelos en la sección «Empleados» y aquí verás el saldo de cada uno.</p>';
+            listaS.innerHTML = '<p class="vacio">Sin empleados todavía.</p>';
             return;
           }
           listaS.innerHTML = "";
@@ -3675,23 +3671,23 @@
             okEl.textContent = !cierreRecienGuardado ? ""
               : ajustes.cierreAuto.activo
                 ? (pendNube
-                    ? "✔ Guardado en este aparato: el cierre automático está activado aquí y las jornadas de este aparato que ya hayan cumplido sus horas se cierran ahora mismo, con su hora exacta. Pero aún no ha llegado a la nube de la empresa: se enviará solo en cuanto este aparato entre como jefe (con Google), y hasta entonces los demás aparatos siguen sin la opción."
-                    : "✔ Guardado: el cierre automático está activado en toda la empresa. Las jornadas que ya hayan cumplido sus horas se cierran ahora mismo, con la hora exacta en que las cumplieron.")
+                    ? "✔ Guardado aquí. Aún no ha llegado a la nube: se enviará al entrar como jefe."
+                    : "✔ Guardado: cierre automático activado en toda la empresa.")
                 : (pendNube
-                    ? "✔ Guardado en este aparato: el cierre automático está desactivado aquí. El cambio se enviará a la nube de la empresa en cuanto este aparato entre como jefe (con Google)."
+                    ? "✔ Guardado aquí. Se enviará a la nube al entrar como jefe."
                     : "✔ Guardado: el cierre automático está desactivado");
             okEl.className = "form-ok" + (cierreRecienGuardado ? " visible" : "");
           }
           var nubeEl = document.getElementById("cierre-nube-estado");
           if (nubeEl) {
             nubeEl.textContent = ajustes.ajustesEmpresaPendientes === true
-              ? "Pendiente de enviar a la empresa: los ajustes de empresa cambiados en este aparato (cierre automático, medios días y las reglas de vacaciones) todavía no están en la nube, así que en los demás aparatos aún no valen. Se reenvían solos cada poco y en cuanto este aparato entre como jefe; no tienes que hacer nada más."
-              : (empresaActual && modoJefeNube ? "En la nube de la empresa: estos ajustes valen ya en todos los aparatos de la empresa." : "");
+              ? "Pendiente de enviar a la empresa: se reenvía solo al entrar como jefe."
+              : (empresaActual && modoJefeNube ? "En la nube de la empresa: vale en todos los aparatos." : "");
           }
           var lista = document.getElementById("cierre-admin-lista");
           if (!lista) return;
           if (!ajustes.empleados.length) {
-            lista.innerHTML = '<p class="vacio">Todavía no hay empleados: cuando alguien fiche, aquí verás sus horas de hoy, sus horas extra y si su jornada se ha cerrado automáticamente.</p>';
+            lista.innerHTML = '<p class="vacio">Sin empleados todavía.</p>';
             return;
           }
           lista.innerHTML = "";
@@ -3996,7 +3992,7 @@
             cont.appendChild(card);
           });
           if (!ajustes.empleados.length) {
-            cont.innerHTML = '<div class="admin-card"><p class="vacio">Todavía no hay empleados. Añade el primero con el formulario de abajo.</p></div>';
+            cont.innerHTML = '<div class="admin-card"><p class="vacio">Sin empleados todavía. Añade el primero abajo.</p></div>';
           }
           document.getElementById("resumen-admin").innerHTML =
             '<div class="stat"><span class="stat-num">' + dentro + '</span><span class="stat-label">Dentro</span></div>' +
@@ -4010,7 +4006,7 @@
            Si el envío automático falla (por ejemplo, porque la sesión es anterior
            al permiso), se abre la app de correo del jefe con el texto ya escrito,
            como antes, para que la invitación salga igualmente. */
-        var AVISO_INVITACION = "La invitación se envía sola desde tu correo de Google, con un enlace personal de un solo uso. El empleado la abre en su móvil y crea su PIN; sin ese enlace nadie puede crear su PIN por él.";
+        var AVISO_INVITACION = "Se envía sola desde tu correo, con enlace personal de un solo uso. Sin ese enlace no puede crear su PIN.";
         function textoInvitacion(emp) {
           var lineas = [];
           lineas.push("Hola, " + emp.nombre + ":");
@@ -4151,11 +4147,11 @@
           }).join("");
           var notaRot = "";
           if (rotacionDe(emp).modo) {
-            notaRot = '<p class="pin-ayuda" style="margin-top:8px;"><strong>Ojo:</strong> este empleado sigue el Calendario de turnos (Administración → «Calendario de turnos»): de lunes a viernes manda el turno de cada semana. Este horario por días solo se usa el sábado y el domingo.</p>';
+            notaRot = '<p class="pin-ayuda" style="margin-top:8px;"><strong>Ojo:</strong> sigue el Calendario de turnos; este horario solo vale sábado y domingo.</p>';
           }
           return '<div class="horario-bloque">' +
             '<p class="horario-titulo">Horario (opcional)</p>' +
-            '<p class="pin-ayuda">Si no pones horario, ficha y cubre sus horas de contrato, como siempre. Con horario, la cuenta atrás de cada día sigue el horario de ese día.</p>' +
+            '<p class="pin-ayuda">Sin horario, cubre sus horas de contrato.</p>' +
             notaRot +
             '<div class="horario-semana">' +
             '<button type="button" class="btn-semana" data-semana="M">Semana de mañanas</button>' +
@@ -4164,7 +4160,7 @@
             '<button type="button" class="btn-semana" data-semana="">Quitar horario</button>' +
             '</div>' +
             filas +
-            '<p class="pin-ayuda" style="margin-top:10px;">Los botones de semana rellenan de lunes a viernes. Ajusta los días que quieras y pulsa «Guardar».</p>' +
+            '<p class="pin-ayuda" style="margin-top:10px;">Rellenan de lunes a viernes. Ajusta y pulsa «Guardar».</p>' +
             '</div>';
         }
         function aplicarTipoFila(fila, tipo, conDefectos) {
@@ -4313,7 +4309,7 @@
 
             btnReset.addEventListener("click", function () {
               if (!pinSeguroCreadoDe(emp)) {
-                notasGuardado[emp.id] = "Este empleado todavía no ha creado su PIN: lo creará desde su enlace personal de invitación por correo. Si no lo tiene, envíale la invitación desde su tarjeta.";
+                notasGuardado[emp.id] = "Aún sin PIN: lo creará desde su invitación. Si no la tiene, envíasela desde su tarjeta.";
                 pintarEmpleadosAdmin();
                 return;
               }
@@ -4453,7 +4449,7 @@
               '<option value="M"' + (rot.empieza === "M" ? " selected" : "") + '>Mañana</option>' +
               '<option value="T"' + (rot.empieza === "T" ? " selected" : "") + '>Tarde</option>' +
               '</select></div>' +
-              '<p class="pin-ayuda" style="margin-bottom:10px;">Si eliges un día que no es lunes, se usa el lunes de esa semana. A partir de esa semana, los turnos van alternando solos; el calendario de abajo ya los trae marcados.</p>';
+              '<p class="pin-ayuda" style="margin-bottom:10px;">Si no es lunes, vale el lunes de esa semana. Luego alternan solos.</p>';
           }
           if (rot.modo) {
             html += '<div data-rot="calendario">';
@@ -4466,7 +4462,7 @@
               html += '<div class="cal-semana' + (w === 0 ? " actual" : "") + '">' +
                 '<span class="cal-fecha">Semana del ' + fechaTextoLarga(lunes) + (w === 0 ? '<span class="cal-hoy">Esta semana</span>' : "") + '</span>' +
                 '<button type="button" class="btn-cal-turno' + (aMano ? " a-mano" : "") + '" data-lunes="' + claveL + '">' + TURNO_NOMBRE[tipoW] + '</button>' +
-                '<span class="cal-nota">' + (aMano ? "Cambiada a mano · pulsa para seguir cambiando, hasta volver al patrón" : "Según su patrón · pulsa el turno para cambiar solo esta semana") + '</span>' +
+                '<span class="cal-nota">' + (aMano ? "Cambiada a mano" : "Según su patrón · pulsa para cambiar esta semana") + '</span>' +
                 '</div>';
             }
             html += '</div>';
@@ -4478,8 +4474,8 @@
             html += '<button type="button" class="btn-sin-cambiar" data-rot="btn-propias">' + (emp.turnosPropios ? "Cambiar las horas propias de este empleado" : "Ponerle otras horas a este empleado (excepción)") + '</button>' +
               '<div data-rot="propias-bloque" hidden>' +
               '<p class="pin-ayuda" style="margin:12px 0 6px;">' + (emp.turnosPropios
-                ? "Este empleado tiene horas propias: para él mandan estas, no las de la empresa."
-                : "Ahora mismo usa las horas de la empresa, como todos. Si escribes otras y guardas, serán solo para este empleado.") + '</p>' +
+                ? "Tiene horas propias: mandan estas."
+                : "Usa las de la empresa. Si guardas otras, serán solo suyas.") + '</p>' +
               '<div class="turno-empresa-fila"><span class="dia-nombre">Mañana</span><span class="tramo"><input type="time" data-prop="m-e" value="' + efM.e + '" aria-label="Entrada de mañana propia" /> – <input type="time" data-prop="m-s" value="' + efM.s + '" aria-label="Salida de mañana propia" /></span></div>' +
               '<div class="turno-empresa-fila"><span class="dia-nombre">Tarde</span><span class="tramo"><input type="time" data-prop="t-e" value="' + efT.e + '" aria-label="Entrada de tarde propia" /> – <input type="time" data-prop="t-s" value="' + efT.s + '" aria-label="Salida de tarde propia" /></span></div>' +
               '<div class="turno-empresa-fila"><span class="dia-nombre">Mañana y tarde</span><span class="tramo"><input type="time" data-prop="p-e1" value="' + efP.e1 + '" aria-label="Entrada de mañana propia" /> – <input type="time" data-prop="p-s1" value="' + efP.s1 + '" aria-label="Salida de mañana propia" /></span><span class="tramo"><input type="time" data-prop="p-e2" value="' + efP.e2 + '" aria-label="Entrada de tarde propia" /> – <input type="time" data-prop="p-s2" value="' + efP.s2 + '" aria-label="Salida de tarde propia" /></span></div>' +
@@ -4600,7 +4596,7 @@
           if (!cont) return;
           cont.innerHTML = "";
           if (!ajustes.empleados.length) {
-            cont.innerHTML = '<p class="vacio">Todavía no hay empleados: añádelos en la sección «Empleados» y aquí podrás poner el turno de cada uno.</p>';
+            cont.innerHTML = '<p class="vacio">Sin empleados todavía.</p>';
             return;
           }
           ajustes.empleados.forEach(function (emp) { cont.appendChild(bloqueTurnoEmpleado(emp)); });
@@ -6382,7 +6378,7 @@
           var btnX = document.getElementById("btn-retrasos-excel");
           var btnC = document.getElementById("btn-retrasos-csv");
           if (!ajustes.empleados.length) {
-            cont.innerHTML = '<p class="vacio">Todavía no hay empleados: cuando haya fichajes con horario, aquí saldrán las llegadas tarde de cada uno.</p>';
+            cont.innerHTML = '<p class="vacio">Sin empleados todavía.</p>';
             if (btnX) btnX.disabled = true;
             if (btnC) btnC.disabled = true;
             return;
@@ -8833,7 +8829,7 @@
         }
 
         (function novedadesSeguridad() {
-          var CLAVE_NOVEDADES = "control-horario-novedades-texto-pin-2026-12-21";
+          var CLAVE_NOVEDADES = "control-horario-novedades-texto-admin-2026-12-21";
           var visto = "";
           try { visto = localStorage.getItem(CLAVE_NOVEDADES) || ""; } catch (eNov) {}
           var bloque = document.getElementById("novedades-seguridad");
