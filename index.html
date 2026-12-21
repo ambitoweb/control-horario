@@ -233,6 +233,34 @@
         background: var(--bg); color: var(--ink); border: 1px solid var(--control);
       }
       .teclado button.borrar { font-size: 18px; font-weight: 500; }
+      /* Crear PIN de administración (tras meter el de fábrica): la explicación
+         primero, las dos casillas juntas y el botón. El teclado de entrada,
+         los puntos y los textos de «escribe el PIN» se ocultan en ese paso:
+         antes quedaban arriba, gigantes y cortados, y las casillas abajo. */
+      .pin-tarjeta.creando-pin .pin-texto,
+      .pin-tarjeta.creando-pin > .pin-ayuda,
+      .pin-tarjeta.creando-pin .pin-puntos,
+      .pin-tarjeta.creando-pin .teclado { display: none; }
+      #pin-cambio-obligatorio { text-align: left; max-width: 420px; margin: 0 auto; }
+      #pin-cambio-obligatorio .pin-ayuda { font-size: 18px; line-height: 1.45; margin-bottom: 20px; }
+      #pin-cambio-obligatorio .campo label,
+      .aviso-pin .campo label,
+      #cuerpo-pin .campo label { font-size: 16px; }
+      #pin-cambio-obligatorio .campo input.pin-input,
+      .aviso-pin .campo input.pin-input,
+      #cuerpo-pin .campo input.pin-input {
+        width: 100%; max-width: 420px; min-height: 60px;
+        font-size: 24px; text-align: center;
+      }
+      #pin-cambio-obligatorio .btn-guardar,
+      .aviso-pin .btn-guardar,
+      #cuerpo-pin .btn-guardar { width: 100%; max-width: 420px; min-height: 60px; }
+      /* En móvil el teclado no debe comerse la pantalla ni cortarse */
+      @media (max-width: 480px) {
+        .teclado { gap: 8px; margin-top: 16px; }
+        .teclado button { min-height: 64px; font-size: 28px; }
+        .pin-puntos { margin: 18px 0 4px; }
+      }
       .btn-volver-fichar {
         margin: 22px auto 0; display: block; width: 100%; max-width: 420px;
         min-height: 56px; padding: 12px 20px; cursor: pointer;
@@ -917,7 +945,7 @@
     <main class="wrap">
       <div class="aviso-pin" id="novedades-seguridad" hidden>
         <strong>Novedades de seguridad</strong>
-        <p>Ahora cada empleado solo ve sus fichajes y sus vacaciones tras escribir su PIN, crear el PIN exige el enlace personal de invitación por correo, tras varios PIN fallidos hay que esperar, el PIN de administración ya no puede ser 0000 y la administración se bloquea sola a los 30 minutos. Los PIN antiguos ya no valen: cada empleado crea uno nuevo desde su invitación personal. Si eres el jefe, entra con Google una vez para que tu empresa se actualice en la nube y envía la invitación a todos tus empleados.</p>
+        <p>La pantalla de crear el PIN de administración está reorganizada: primero la explicación, luego las dos casillas y el botón, sin el teclado gigante encima. Ahora cada empleado solo ve sus fichajes y sus vacaciones tras escribir su PIN, crear el PIN exige el enlace personal de invitación por correo, tras varios PIN fallidos hay que esperar, el PIN de administración ya no puede ser 0000 y la administración se bloquea sola a los 30 minutos. Los PIN antiguos ya no valen: cada empleado crea uno nuevo desde su invitación personal. Si eres el jefe, entra con Google una vez para que tu empresa se actualice en la nube y envía la invitación a todos tus empleados.</p>
         <button type="button" class="btn-guardar" id="btn-novedades-ok">Entendido</button>
       </div>
       <div class="empresa-portada" id="empresa-portada" hidden>
@@ -4694,8 +4722,13 @@
             if (entrada === "0000") {
               registrarAciertoPin("admin");
               document.getElementById("pin-cambio-obligatorio").hidden = false;
-              errorEl.textContent = "Crea tu PIN nuevo aquí abajo para entrar.";
-              errorEl.className = "pin-error visible";
+              document.querySelector(".pin-tarjeta").classList.add("creando-pin");
+              errorEl.textContent = "";
+              errorEl.className = "pin-error";
+              try { document.getElementById("vista-pin").scrollIntoView({ behavior: "auto", block: "start" }); } catch (eScrollCrear) {}
+              setTimeout(function () {
+                try { document.getElementById("pin-oblig-1").focus({ preventScroll: true }); } catch (eFocoCrear) {}
+              }, 60);
             } else {
               var esperaFab = registrarFalloPin("admin");
               errorEl.textContent = esperaFab ? textoBloqueoPin(esperaFab) : "PIN incorrecto, inténtalo de nuevo";
@@ -5091,6 +5124,7 @@
               document.getElementById("pin-oblig-1").value = "";
               document.getElementById("pin-oblig-2").value = "";
               document.getElementById("pin-cambio-obligatorio").hidden = true;
+              document.querySelector(".pin-tarjeta").classList.remove("creando-pin");
               pintar();
               mostrarVista("admin");
             }
@@ -8743,7 +8777,7 @@
         }
 
         (function novedadesSeguridad() {
-          var CLAVE_NOVEDADES = "control-horario-novedades-seg-2026-12-16";
+          var CLAVE_NOVEDADES = "control-horario-novedades-pin-2026-12-21";
           var visto = "";
           try { visto = localStorage.getItem(CLAVE_NOVEDADES) || ""; } catch (eNov) {}
           var bloque = document.getElementById("novedades-seguridad");
