@@ -657,10 +657,12 @@
         font: inherit; color: inherit;
       }
       .cab-plegable .flecha { font-size: 22px; font-weight: 400; color: var(--ink-soft); flex: none; }
-      /* Botón ⓘ junto al título: la explicación va dentro, oculta */
-      .cab-con-info { display: flex; align-items: center; gap: 10px; }
-      .cab-con-info .cab-plegable { flex: 1; min-width: 0; }
+      /* Botón ⓘ a la izquierda del título, lejos de la flecha de desplegar
+         (que va a la derecha del todo): dos toques imposibles de confundir */
+      .cab-con-info { display: flex; align-items: center; gap: 14px; }
+      .cab-con-info .cab-plegable { flex: 1; min-width: 0; min-height: 48px; }
       .btn-info {
+        order: -1;
         width: 48px; height: 48px; min-width: 48px; min-height: 48px; flex: none;
         border-radius: 50%; border: 1px solid var(--control);
         background: var(--bg); color: var(--ink);
@@ -963,7 +965,7 @@
     <main class="wrap">
       <div class="aviso-pin" id="novedades-seguridad" hidden>
         <strong>Novedades de seguridad</strong>
-        <p>Toda la explicación de Administración ahora está en la ⓘ de cada sección: tócala para verla. Administración y la pantalla del PIN ahora dicen solo lo justo, sin párrafos largos. Cada empleado solo ve lo suyo tras su PIN, y crear el PIN exige su invitación por correo. El PIN de administración ya no puede ser 0000. Los PIN antiguos no valen: cada empleado crea uno nuevo desde su invitación. Si eres el jefe, entra con Google una vez y envía la invitación a todos.</p>
+        <p>La ⓘ de cada sección ahora va a la izquierda del título, lejos de la flecha de desplegar, para no pulsarla sin querer. Toda la explicación de Administración está en la ⓘ de cada sección: tócala para verla. Administración y la pantalla del PIN ahora dicen solo lo justo, sin párrafos largos. Cada empleado solo ve lo suyo tras su PIN, y crear el PIN exige su invitación por correo. El PIN de administración ya no puede ser 0000. Los PIN antiguos no valen: cada empleado crea uno nuevo desde su invitación. Si eres el jefe, entra con Google una vez y envía la invitación a todos.</p>
         <button type="button" class="btn-guardar" id="btn-novedades-ok">Entendido</button>
       </div>
       <div class="empresa-portada" id="empresa-portada" hidden>
@@ -8891,7 +8893,7 @@
         }
 
         (function novedadesSeguridad() {
-          var CLAVE_NOVEDADES = "control-horario-novedades-info-admin-2026-12-21";
+          var CLAVE_NOVEDADES = "control-horario-novedades-info-separada-2026-12-21";
           var visto = "";
           try { visto = localStorage.getItem(CLAVE_NOVEDADES) || ""; } catch (eNov) {}
           var bloque = document.getElementById("novedades-seguridad");
