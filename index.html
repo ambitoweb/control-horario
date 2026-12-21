@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
+    <!-- Seguridad (auditoría 16-12-2026, medio 6): CSP parcial por meta, porque
+         GitHub Pages no deja poner cabeceras. frame-ancestors y HSTS no valen
+         en meta: eso queda para Enforce HTTPS / Cloudflare (ver _headers).
+         script-src lleva 'unsafe-inline' porque la app es un solo HTML con el
+         código dentro; aun así la CSP cierra orígenes no previstos. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://sheets.googleapis.com https://gmail.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com https://control-horario-516520.firebaseapp.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="data:," />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -908,6 +915,11 @@
   </head>
   <body>
     <main class="wrap">
+      <div class="aviso-pin" id="novedades-seguridad" hidden>
+        <strong>Novedades de seguridad</strong>
+        <p>Ahora cada empleado solo ve sus fichajes y sus vacaciones tras escribir su PIN, crear el PIN exige el enlace personal de invitación por correo, tras varios PIN fallidos hay que esperar, el PIN de administración ya no puede ser 0000 y la administración se bloquea sola a los 30 minutos. Los PIN antiguos ya no valen: cada empleado crea uno nuevo desde su invitación personal. Si eres el jefe, entra con Google una vez para que tu empresa se actualice en la nube y envía la invitación a todos tus empleados.</p>
+        <button type="button" class="btn-guardar" id="btn-novedades-ok">Entendido</button>
+      </div>
       <div class="empresa-portada" id="empresa-portada" hidden>
         <img id="empresa-logo" alt="Logo de la empresa" hidden />
         <span class="empresa-nombre" id="empresa-nombre"></span>
@@ -962,7 +974,7 @@
         <div class="fichar-pin" id="fichar-pin" hidden>
           <h2 class="paso" id="fichar-pin-titulo">2. Escribe tu PIN</h2>
           <p class="pin-texto" id="fichar-pin-texto">Escribe tu PIN de 4 cifras para fichar</p>
-          <p class="pin-ayuda" id="fichar-pin-ayuda">Si lo has olvidado, el jefe puede resetearlo en Administración para que crees uno nuevo.</p>
+          <p class="pin-ayuda" id="fichar-pin-ayuda">Si lo has olvidado, el jefe puede resetearlo en Administración y enviarte una invitación nueva por correo para que crees uno nuevo desde ese enlace.</p>
           <div class="pin-puntos" id="fichar-pin-puntos" aria-hidden="true">
             <span class="pin-punto"></span><span class="pin-punto"></span><span class="pin-punto"></span><span class="pin-punto"></span>
           </div>
@@ -1197,7 +1209,7 @@
         <h2 class="paso">Administración protegida con PIN</h2>
         <div class="tarjeta pin-tarjeta">
           <p class="pin-texto">Escribe el PIN de 4 cifras para entrar</p>
-          <p class="pin-ayuda">Solo puede entrar quien sepa el PIN. En este aparato solo se pide una vez: al entrar queda recordado y la rueda dentada abrirá Administración directamente, sin volver a pedirlo en cada visita ni al recargar. Si compartes el aparato, bloquea la administración al terminar con el botón «Bloquear administración», al final de Administración.</p>
+          <p class="pin-ayuda">Solo puede entrar quien sepa el PIN. La administración queda abierta en esta pestaña durante 30 minutos y después se bloquea sola y vuelve a pedir el PIN. Si compartes el aparato, bloquea la administración al terminar con el botón «Bloquear administración», al final de Administración.</p>
           <div class="pin-puntos" id="pin-puntos" aria-hidden="true">
             <span class="pin-punto"></span><span class="pin-punto"></span><span class="pin-punto"></span><span class="pin-punto"></span>
           </div>
@@ -1215,6 +1227,19 @@
             <button type="button" class="borrar" id="pin-borrar">Borrar</button>
             <button type="button" data-digito="0">0</button>
             <span></span>
+          </div>
+          <div id="pin-cambio-obligatorio" hidden>
+            <p class="pin-ayuda"><strong>Este PIN es el de fábrica (0000) y ya no vale para entrar.</strong> Crea ahora un PIN nuevo de 4 cifras que solo sepas tú. Sin cambiarlo no se puede entrar en Administración.</p>
+            <div class="campo">
+              <label for="pin-oblig-1">PIN nuevo (4 cifras)</label>
+              <input class="pin-input" id="pin-oblig-1" type="password" inputmode="numeric" autocomplete="off" maxlength="4" />
+            </div>
+            <div class="campo">
+              <label for="pin-oblig-2">Repite el PIN nuevo</label>
+              <input class="pin-input" id="pin-oblig-2" type="password" inputmode="numeric" autocomplete="off" maxlength="4" />
+            </div>
+            <p class="form-error" id="pin-oblig-error"></p>
+            <button type="button" class="btn-guardar" id="btn-guardar-pin-obligatorio">Guardar PIN nuevo y entrar</button>
           </div>
           <button type="button" class="btn-volver-fichar" id="btn-volver-fichar">Volver a Fichar</button>
         </div>
@@ -1238,7 +1263,7 @@
 
         <div class="aviso-pin" id="aviso-pin" hidden>
           <strong>Cambia el PIN cuanto antes</strong>
-          <p>Este PIN es 0000 y lo puede adivinar cualquiera. Cambia el PIN por uno que solo sepas tú.</p>
+          <p>El PIN de fábrica 0000 ya no vale para entrar. Crea un PIN nuevo que solo sepas tú.</p>
           <div class="campo">
             <label for="pin-nuevo-1">PIN nuevo (4 cifras)</label>
             <input class="pin-input" id="pin-nuevo-1" type="password" inputmode="numeric" autocomplete="off" maxlength="4" />
@@ -1249,10 +1274,9 @@
           </div>
           <p class="form-error" id="aviso-pin-error"></p>
           <button type="button" class="btn-guardar" id="btn-guardar-pin-aviso">Guardar PIN</button>
-          <button type="button" class="btn-sin-cambiar" id="btn-sin-cambiar">Entrar sin cambiarlo ahora</button>
-        </div>
+                  </div>
 
-        <div class="pin-ok" id="pin-ok" hidden>✔ PIN cambiado y guardado. En este aparato queda recordado con el PIN nuevo: no tendrás que escribirlo cada vez.</div>
+        <div class="pin-ok" id="pin-ok" hidden>✔ PIN cambiado y guardado. La administración se bloqueará sola a los 30 minutos y volverá a pedir el PIN.</div>
 
         <h2 class="paso"><button type="button" class="cab-plegable" aria-expanded="false" aria-controls="cuerpo-equipo"><span>El equipo hoy</span><span class="flecha" aria-hidden="true">▸</span></button></h2>
         <div class="cuerpo-plegable" id="cuerpo-equipo" hidden>
@@ -1390,7 +1414,7 @@
             <label for="nuevo-horas">Horas de contrato al día</label>
             <input id="nuevo-horas" type="number" min="0.5" max="16" step="0.5" value="8" inputmode="decimal" />
           </div>
-          <p class="pin-ayuda" style="margin-bottom:14px;">El PIN para fichar lo crea el propio empleado la primera vez que entra a fichar: tú no lo pones ni lo ves.</p>
+          <p class="pin-ayuda" style="margin-bottom:14px;">El PIN para fichar lo crea el propio empleado desde su enlace personal de invitación por correo: tú no lo pones ni lo ves. Sin ese enlace no puede crear su PIN, ni siquiera con el QR del local.</p>
           <p class="pin-ayuda" style="margin-bottom:14px;">El horario de cada día, si lo tiene, se pone después en la tarjeta del empleado, en esta misma sección. Sin horario, ficha y cubre sus horas de contrato.</p>
           <p class="form-error" id="nuevo-error"></p>
           <p class="form-ok" id="nuevo-ok"></p>
@@ -1747,7 +1771,7 @@
         <div class="tarjeta" style="margin-top:0;">
           <p style="margin:0 0 12px; font-size:18px;"><strong>Esto lo eliges tú, el administrador.</strong> Es una opción: viene desactivada y solo se pone en marcha si la activas aquí. El empleado no puede cambiarla.</p>
           <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Si la activas</strong>, cuando un empleado completa las horas que le tocan ese día —las de su horario, o si no tiene horario, las de su contrato— su jornada se cierra sola en esa hora exacta, como si hubiera pulsado «Salir». En su lista de fichajes del día quedará escrito <strong>«Salida automática»</strong> con esa hora, para que se vea que el cierre lo hizo el sistema y no el empleado.</p>
-          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>El cierre lo escribe el primer aparato de la empresa que vea las horas cumplidas</strong>, con la opción activada: el que registró la entrada, el del propio empleado o el tuyo de jefe, y el cierre se sincroniza a todos. La opción se guarda en la nube de tu empresa: al activarla aquí se enciende también en el aparato del empleado, que es donde corre su reloj. Ningún servidor cierra jornadas con la app cerrada en todas partes: hace falta que al menos un aparato de la empresa tenga la app abierta.</p>
+          <p class="pin-ayuda" style="margin-bottom:6px;"><strong>El cierre lo escribe el aparato del propio empleado (tras entrar con su PIN) o el tuyo de jefe</strong>, con la opción activada, y el cierre se sincroniza a todos. La opción se guarda en la nube de tu empresa: al activarla aquí se enciende también en el aparato del empleado, que es donde corre su reloj. Ningún servidor cierra jornadas con la app cerrada en todas partes: hace falta que al menos un aparato de la empresa tenga la app abierta.</p>
           <p class="pin-ayuda" style="margin-bottom:6px;"><strong>Si ese aparato está apagado o con la app cerrada</strong> cuando se cumplen las horas, no pasa nada: al abrir la app, la jornada se cierra con la hora exacta en que se cumplieron las horas, no con la hora de abrirla.</p>
           <p class="pin-ayuda"><strong>Las horas de más no se borran nunca.</strong> El cierre automático cierra la jornada a su hora, pero no recorta nada: si el empleado sigue trabajando después, que pulse «Entrar» otra vez y ese tiempo se suma como <strong>horas extra</strong>, que verás abajo y en «El equipo hoy». Ese rato extra no lo cierra el automático: lo cierra el propio empleado con «Salir» cuando termine. El registro queda completo, tal y como ha pasado.</p>
           <div class="modo-lista" id="cierre-lista">
@@ -1770,7 +1794,7 @@
         </div>
 
         <button type="button" class="reiniciar" id="btn-bloquear-admin">Bloquear administración</button>
-        <p class="nota-final">Tu PIN está recordado en este aparato: por eso entras a Administración sin teclearlo cada vez. Al bloquear, este aparato lo olvida y la próxima vez que pulses la rueda dentada te lo pedirá otra vez. Úsalo si compartes el aparato; si es solo tuyo, no hace falta bloquear.</p>
+        <p class="nota-final">La administración queda abierta en esta pestaña durante 30 minutos y después se bloquea sola y vuelve a pedir el PIN. Al bloquearla ahora, la próxima vez que pulses la rueda dentada te lo pedirá otra vez. Si compartes el aparato, bloquéala al terminar.</p>
 
         <button type="button" class="reiniciar" id="btn-reiniciar">Borrar datos de prueba</button>
         <p class="nota-final">Al borrar, se eliminan todos los fichajes guardados en este dispositivo, para empezar de cero. Los empleados y el PIN se quedan como están.</p>
@@ -1791,6 +1815,7 @@
         "use strict";
 
         var CLAVE = "control-horario-muestra-v1";                 // fichajes (misma clave de siempre)
+        var PIN_ITER = 600000; // vueltas PBKDF2 de los PIN (ver crearHashPin)
         var CLAVE_AJUSTES = "control-horario-muestra-ajustes-v1"; // PIN + empleados
 
         var datos = cargarFichajes();
@@ -1808,33 +1833,205 @@
           });
           if (cambiado) guardarAjustes();
         })();
+        /* PIN de empleado en modo solo-local: ya no se guarda en claro
+           (auditoría G2). Si queda uno antiguo en claro en este aparato y no
+           hay empresa en la nube, se convierte a resumen lento con sal. */
+        (function migrarPinsLocales() {
+          var empresaConocida = "";
+          try { empresaConocida = localStorage.getItem("control-horario-empresa-v1") || ""; } catch (eMig) {}
+          ajustes.empleados.forEach(function (emp) {
+            if (typeof emp.pin === "string" && /^[0-9]{4}$/.test(emp.pin) && !empresaConocida) {
+              var pinViejo = emp.pin;
+              crearHashPin(pinViejo).then(function (h) {
+                emp.pinHash = h.hash; emp.pinSalt = h.sal; emp.pinIter = h.iter; emp.pinVersion = 2;
+                emp.pin = ""; emp.pinCreado = true; guardarAjustes();
+              });
+            } else if (empresaConocida) {
+              emp.pin = ""; // en la nube el PIN nunca vive en claro en el aparato
+            }
+          });
+        })();
+        /* Aparato de empleado (con empresa recordada y sin cuenta de jefe):
+           la versión anterior guardaba aquí empleados, correos, horarios y
+           resúmenes de PIN de toda la empresa. Se deja solo nombre, puesto y
+           si el PIN está creado, hasta que el empleado entre con su PIN y la
+           nube le dé solo lo suyo. */
+        (function sanearAparatoEmpleado() {
+          var empresaConocida = "";
+          try { empresaConocida = localStorage.getItem("control-horario-empresa-v1") || ""; } catch (eSan) {}
+          var esJefe = !!(ajustes.google && ajustes.google.email);
+          if (!empresaConocida || esJefe) return;
+          ajustes.empleados = ajustes.empleados.map(function (emp) {
+            return { id: emp.id, nombre: emp.nombre || "", puesto: emp.puesto || "",
+              pin: "", pinCreado: !!emp.pinCreado && !!(emp.pinSalt && emp.pinIter),
+              pinSalt: emp.pinSalt || "", pinIter: emp.pinIter || 0,
+              requiereInvitacion: !(!!emp.pinCreado && !!(emp.pinSalt && emp.pinIter)),
+              horasContrato: 8, horario: {}, rotacion: null, turnosPropios: null, diasVacaciones: null };
+          });
+          guardarAjustes();
+        })();
         var empleadoActual = null;
         var mensaje = "";
 
-        /* Desbloqueo de Administración RECORDADO en este aparato. Antes era
-           solo de la sesión: había que teclear el PIN en cada visita y en
-           cada recarga («no puede ser que tenga que grabar el pin todo el
-           rato», Pedro 2026-12-04). Ahora, al acertar el PIN, este aparato
-           guarda una marca con el PIN vigente; al cargar, si la marca
-           coincide con el PIN actual, Administración ya entra desbloqueada
-           y la rueda dentada va directa, sin pedir el PIN otra vez. Si el
-           PIN cambia, la marca se renueva con el PIN nuevo (quien lo cambia
-           ya está dentro). El jefe puede olvidar la marca cuando quiera con
-           «Bloquear administración», al final de Administración, y la marca
-           se olvida sola al desconectar Google en este aparato. La marca
-           vive solo en este aparato, como el propio PIN: no viaja a la
-           nube ni a Drive. */
-        var CLAVE_ADMIN_RECORDADO = "control-horario-admin-recordado-v1";
-        function adminRecordadoValor() {
-          try { return localStorage.getItem(CLAVE_ADMIN_RECORDADO) || ""; } catch (eRec) { return ""; }
+        /* Administración: sesión con caducidad (auditoría G3, 16-12-2026).
+           Antes el PIN se guardaba en claro en este aparato y Administración
+           quedaba abierta para siempre. Ahora el PIN de administración solo
+           existe como resumen lento con sal (PBKDF2, ver crearHashPin), nunca
+           en claro, y al acertar solo se guarda en sessionStorage la hora en
+           que caduca la sesión (30 minutos, se renueva al abrir Administración):
+           al cerrar la pestaña o cumplirse el plazo, vuelve a pedir el PIN.
+           Límite honesto: esto es una puerta en este aparato; quien tenga el
+           aparato desbloqueado y sepa tocar el almacenamiento del navegador
+           puede saltársela. Lo que protege los datos de la empresa son las
+           reglas de Firestore y la cuenta de Google del jefe. */
+        var CLAVE_ADMIN_RECORDADO = "control-horario-admin-recordado-v1"; // antigua, se borra
+        var CLAVE_ADMIN_SESION = "control-horario-admin-sesion-v1";
+        var ADMIN_SESION_MS = 30 * 60 * 1000;
+        function adminSesionValida() {
+          try {
+            var exp = parseInt(sessionStorage.getItem(CLAVE_ADMIN_SESION) || "0", 10);
+            return exp > Date.now();
+          } catch (eSes) { return false; }
         }
         function adminRecordar() {
-          try { localStorage.setItem(CLAVE_ADMIN_RECORDADO, ajustes.pin); } catch (eRec2) {}
-        }
-        function adminOlvidar() {
+          try { sessionStorage.setItem(CLAVE_ADMIN_SESION, String(Date.now() + ADMIN_SESION_MS)); } catch (eRec2) {}
           try { localStorage.removeItem(CLAVE_ADMIN_RECORDADO); } catch (eRec3) {}
         }
-        var desbloqueado = !!ajustes.pin && adminRecordadoValor() === ajustes.pin;
+        function adminOlvidar() {
+          try { sessionStorage.removeItem(CLAVE_ADMIN_SESION); } catch (eRec4) {}
+          try { localStorage.removeItem(CLAVE_ADMIN_RECORDADO); } catch (eRec5) {}
+        }
+        adminOlvidarSesionAntigua();
+        function adminOlvidarSesionAntigua() {
+          try { localStorage.removeItem(CLAVE_ADMIN_RECORDADO); } catch (eRec6) {}
+        }
+        var desbloqueado = false; // se decide tras normalizar el PIN (abajo)
+
+        /* ---------- PIN: resumen lento con sal (PBKDF2) ----------
+           Un PIN de 4 cifras solo tiene 10.000 combinaciones: un resumen
+           rápido sin sal (el SHA-256 de antes) se revierte al instante.
+           PBKDF2-HMAC-SHA-256 con sal aleatoria por persona y 600.000
+           vueltas hace cada intento costoso; y en la nube el resumen ni
+           siquiera se descarga a los aparatos (ver verificarPinNube). */
+        function hexDeBytes(bytes) {
+          var hex = "";
+          for (var i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
+          return hex;
+        }
+        function bytesDeHex(hex) {
+          var out = new Uint8Array(Math.floor(String(hex || "").length / 2));
+          for (var i = 0; i < out.length; i++) out[i] = parseInt(String(hex).substr(i * 2, 2), 16) || 0;
+          return out;
+        }
+        function aleatorioHex(nBytes) {
+          var b = new Uint8Array(nBytes);
+          if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b);
+          else for (var i = 0; i < nBytes; i++) b[i] = Math.floor(Math.random() * 256);
+          return hexDeBytes(b);
+        }
+        function pbkdf2Hex(pin, salHex, iter) {
+          if (!(window.crypto && crypto.subtle && crypto.subtle.importKey)) return Promise.resolve(null);
+          return crypto.subtle.importKey("raw", new TextEncoder().encode(String(pin)), "PBKDF2", false, ["deriveBits"])
+            .then(function (clave) {
+              return crypto.subtle.deriveBits(
+                { name: "PBKDF2", hash: "SHA-256", salt: bytesDeHex(salHex), iterations: iter }, clave, 256);
+            })
+            .then(function (bits) { return hexDeBytes(new Uint8Array(bits)); })
+            .catch(function () { return null; });
+        }
+        // Solo para contextos sin WebCrypto (abrir el archivo en local): resumen
+        // iterado con sal, mucho más débil. En la nube nunca se usa: sin
+        // WebCrypto no se crea ni se comprueba un PIN de empresa.
+        function resumenLocalIterado(pin, salHex) {
+          var h = 0x811c9dc5, s = salHex + ":" + String(pin);
+          for (var vuelta = 0; vuelta < 200000; vuelta++) {
+            for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+            h = Math.imul(h ^ vuelta, 0x01000193);
+          }
+          var hex = "";
+          for (var k = 0; k < 8; k++) { h = Math.imul(h ^ (h >>> 13), 0x01000193); hex += ("00000000" + (h >>> 0).toString(16)).slice(-8); }
+          return hex;
+        }
+        function crearHashPin(pin) {
+          var sal = aleatorioHex(16);
+          return pbkdf2Hex(pin, sal, PIN_ITER).then(function (hash) {
+            if (hash) return { sal: sal, iter: PIN_ITER, hash: hash };
+            return { sal: sal, iter: 0, hash: resumenLocalIterado(pin, sal) };
+          });
+        }
+        function verificarHashPin(pin, sal, iter, hash) {
+          if (!sal || !hash) return Promise.resolve(false);
+          if (!iter) return Promise.resolve(resumenLocalIterado(pin, sal) === hash);
+          return pbkdf2Hex(pin, sal, iter).then(function (h) { return !!h && h === hash; });
+        }
+        function verificarPinAdmin(pin) {
+          if (ajustes.pinHashAdmin) return verificarHashPin(pin, ajustes.pinSalAdmin, ajustes.pinIterAdmin, ajustes.pinHashAdmin);
+          if (typeof ajustes.pin === "string" && ajustes.pin) return Promise.resolve(pin === ajustes.pin); // aún sin migrar
+          return Promise.resolve(false);
+        }
+        /* Normalización del PIN de administración al cargar:
+           - 0000 (o sin PIN): cambio obligatorio, 0000 ya no abre nada.
+           - PIN antiguo en claro distinto de 0000: se convierte a resumen
+             lento con sal y el claro se borra de este aparato. */
+        (function normalizarPinAdmin() {
+          if (ajustes.pinHashAdmin) { ajustes.pinPendienteCambio = false; delete ajustes.pin; return; }
+          if (typeof ajustes.pin === "string" && ajustes.pin && ajustes.pin !== "0000") {
+            ajustes.pinPendienteCambio = false;
+            var pinViejo = ajustes.pin;
+            crearHashPin(pinViejo).then(function (h) {
+              ajustes.pinHashAdmin = h.hash; ajustes.pinSalAdmin = h.sal; ajustes.pinIterAdmin = h.iter;
+              delete ajustes.pin; guardarAjustes();
+            });
+            return;
+          }
+          ajustes.pinPendienteCambio = true;
+          delete ajustes.pin;
+          guardarAjustes();
+        })();
+        desbloqueado = adminSesionValida() && !ajustes.pinPendienteCambio && !!ajustes.pinHashAdmin;
+
+        /* ---------- Bloqueo tras fallos de PIN (espera creciente) ----------
+           5 fallos seguidos bloquean ese PIN en este aparato: 1 minuto la
+           primera vez, y el doble en cada bloqueo siguiente (2, 4, 8, 16 y
+           30 minutos como máximo). Acertar lo pone a cero. Es una barrera en
+           este aparato; en la nube, además, las reglas limitan el ritmo de
+           intentos por empleado (colección intentosPin). */
+        var CLAVE_INTENTOS_PIN = "control-horario-intentos-pin-v1";
+        function leerIntentosPin() {
+          try { var t = JSON.parse(localStorage.getItem(CLAVE_INTENTOS_PIN) || "{}"); return t && typeof t === "object" ? t : {}; }
+          catch (eInt) { return {}; }
+        }
+        function guardarIntentosPin(t) {
+          try { localStorage.setItem(CLAVE_INTENTOS_PIN, JSON.stringify(t)); } catch (eInt2) {}
+        }
+        function bloqueoPinRestante(clave) {
+          var reg = leerIntentosPin()[clave];
+          if (!reg || !reg.hasta) return 0;
+          return Math.max(0, reg.hasta - Date.now());
+        }
+        function registrarFalloPin(clave) {
+          var t = leerIntentosPin();
+          var reg = t[clave] || { fallos: 0, bloqueos: 0, hasta: 0 };
+          reg.fallos = (reg.fallos || 0) + 1;
+          var espera = 0;
+          if (reg.fallos >= 5) {
+            reg.bloqueos = (reg.bloqueos || 0) + 1;
+            espera = Math.min(30 * 60 * 1000, 60 * 1000 * Math.pow(2, reg.bloqueos - 1));
+            reg.hasta = Date.now() + espera;
+            reg.fallos = 0;
+          }
+          t[clave] = reg; guardarIntentosPin(t);
+          return espera;
+        }
+        function registrarAciertoPin(clave) {
+          var t = leerIntentosPin();
+          if (t[clave]) { delete t[clave]; guardarIntentosPin(t); }
+        }
+        function textoBloqueoPin(ms) {
+          var seg = Math.ceil(ms / 1000);
+          if (seg < 90) return "Demasiados intentos. Espera " + seg + " segundos y vuelve a intentarlo.";
+          return "Demasiados intentos. Espera " + Math.ceil(seg / 60) + " minutos y vuelve a intentarlo.";
+        }
         var avisoPinDescartado = false;
         var pinRecienCambiado = false;
         var pinTecleado = "";
@@ -1869,13 +2066,37 @@
             var raw = localStorage.getItem(CLAVE_AJUSTES);
             if (raw) {
               var a = JSON.parse(raw);
-              if (a && typeof a === "object" && Array.isArray(a.empleados) && typeof a.pin === "string") return a;
+              if (a && typeof a === "object" && Array.isArray(a.empleados) && (typeof a.pin === "string" || typeof a.pinHashAdmin === "string" || a.pinPendienteCambio === true)) return a;
             }
           } catch (e) {}
-          return { pin: "0000", empleados: [] };
+          return { pinPendienteCambio: true, empleados: [] };
         }
         function guardarAjustes() {
-          try { localStorage.setItem(CLAVE_AJUSTES, JSON.stringify(ajustes)); return true; } catch (e) { return false; }
+          try {
+            // Lo que se guarda en este aparato va filtrado (auditoría G1/G2/G3):
+            // nunca el PIN de administración en claro, nunca el resumen del PIN
+            // de un empleado de la nube (vive en Firestore y no se descarga), y
+            // en el aparato de un empleado, de los demás solo nombre y puesto.
+            var copia = JSON.parse(JSON.stringify(ajustes));
+            if (copia.pinHashAdmin || copia.pinPendienteCambio) delete copia.pin;
+            var empresaConocida = "";
+            try { empresaConocida = localStorage.getItem("control-horario-empresa-v1") || ""; } catch (eEmp) {}
+            var esJefe = !!(copia.google && copia.google.email);
+            (copia.empleados || []).forEach(function (emp) {
+              if (empresaConocida) { delete emp.pinHash; delete emp.invHash; }
+              if (!esJefe) {
+                delete emp.invToken;
+                if (empresaConocida && emp.id !== fichajeId) {
+                  delete emp.correo; delete emp.horario; delete emp.rotacion;
+                  delete emp.turnosPropios; delete emp.diasVacaciones; delete emp.horasContrato;
+                }
+              }
+            });
+            if (empresaConocida && !esJefe && fichajeId && Array.isArray(copia.solicitudes)) {
+              copia.solicitudes = copia.solicitudes.filter(function (sol) { return sol && sol.empleadoId === fichajeId; });
+            }
+            localStorage.setItem(CLAVE_AJUSTES, JSON.stringify(copia)); return true;
+          } catch (e) { return false; }
         }
         /* ---------- Identidad de este aparato ----------
            Una de las vías del cierre automático de jornada es el aparato que
@@ -2974,12 +3195,26 @@
           for (var i = 0; i < ajustes.empleados.length; i++) if (ajustes.empleados[i].id === id) return ajustes.empleados[i];
           return null;
         }
-        // ¿El empleado ya ha creado su PIN? En la nube el PIN vive solo como resumen SHA-256
-        // (pinHash + pinCreado) y nunca en claro; en local, como hasta ahora, vale emp.pin.
+        // ¿El empleado ya ha creado su PIN? En la nube vive solo como resumen
+        // lento con sal y nunca se descarga; en local, igual en este aparato.
         function pinCreadoDe(emp) {
           if (!emp) return false;
           if (typeof emp.pinCreado === "boolean") return emp.pinCreado;
           return /^[0-9]{4}$/.test(emp.pin || "");
+        }
+        // PIN antiguo (auditoría N2, 21-12-2026): creado con el resumen
+        // SHA-256 sin sal que las reglas viejas enseñaban a cualquier
+        // anónimo. Ese resumen vale como llave, así que el PIN antiguo ya
+        // no entra ni se convierte solo: queda anulado y el empleado crea
+        // uno nuevo desde su invitación personal. El PIN en claro solo-local
+        // (emp.pin, sin empresa en la nube) no es este caso: nunca salió
+        // de este aparato y se convierte a resumen lento al cargar.
+        function pinAntiguoDe(emp) {
+          return pinCreadoDe(emp) && !emp.pin
+            && emp.pinVersion !== 2 && !(emp.pinSalt && emp.pinIter);
+        }
+        function pinSeguroCreadoDe(emp) {
+          return pinCreadoDe(emp) && !pinAntiguoDe(emp);
         }
 
         function hoyClave() {
@@ -3334,7 +3569,9 @@
         function revisarCierresAutomaticos() {
           if (!ajustes.cierreAuto || ajustes.cierreAuto.activo !== true) return false;
           var haCerrado = false;
+          var esAparatoEmpleado = !!empresaRecordada && !(ajustes.google && ajustes.google.email);
           ajustes.empleados.forEach(function (emp) {
+            if (esAparatoEmpleado && emp.id !== fichajeId) return; // solo su jornada, tras su PIN
             var porDia = datos[emp.id];
             if (!porDia) return;
             Object.keys(porDia).forEach(function (claveFecha) {
@@ -3503,7 +3740,7 @@
             tabAdminEmp.setAttribute("aria-label", puedeFichar ? "Mi administración" : "Administración");
             tabAdminEmp.setAttribute("title", puedeFichar ? "Mi administración" : "Administración");
           }
-          if (!cambiandoPin) pinModo = pinCreadoDe(emp) ? "entrar" : "crear";
+          if (!cambiandoPin) pinModo = pinSeguroCreadoDe(emp) ? "entrar" : "crear";
           var mostrarPin = !puedeFichar || cambiandoPin;
           document.getElementById("fichar-pin").hidden = !mostrarPin;
           document.getElementById("fichar-zona").hidden = !puedeFichar || cambiandoPin;
@@ -3530,14 +3767,18 @@
             pintarPinFichar();
           }
 
-          var eventos = eventosDe(emp.id);
+          // Antes del PIN no se enseña ni el estado ni los fichajes de nadie:
+          // elegir un nombre en el desplegable no da derecho a verlos (G1).
+          var eventos = puedeFichar ? eventosDe(emp.id) : [];
           var estado = estadoDe(eventos);
 
           document.getElementById("estado-nombre").textContent = emp.nombre + " — tu estado ahora";
           badge.className = "sello " + estado;
-          badge.textContent = ESTADO_TEXTO[estado];
+          badge.textContent = puedeFichar ? ESTADO_TEXTO[estado] : "Con tu PIN";
           var detalle = "";
-          if (estado === "dentro") {
+          if (!puedeFichar) {
+            detalle = "Escribe tu PIN para ver tu estado y fichar.";
+          } else if (estado === "dentro") {
             var desde = eventos[eventos.length - 1];
             detalle = "desde las " + horaTexto(desde.t) + " · hoy llevas " + duracionTexto(trabajadoMs(eventos));
           } else if (estado === "pausa") {
@@ -3546,7 +3787,15 @@
             detalle = "has salido a las " + horaTexto(eventos[eventos.length - 1].t);
           }
           detalleEl.textContent = detalle;
-          pintarCuentaAtras(emp);
+          if (puedeFichar) pintarCuentaAtras(emp);
+          else {
+            var caG = document.getElementById("ca-grande");
+            if (caG) caG.textContent = "00:00:00";
+            var caE = document.getElementById("ca-etiqueta");
+            if (caE) caE.textContent = "Tu jornada de hoy";
+            var caD = document.getElementById("ca-detalle");
+            if (caD) caD.textContent = "Se verá al escribir tu PIN.";
+          }
 
           // Solo se ve el botón que toca en cada estado, los demás no se ven:
           // - Fuera: solo «Entrar».
@@ -3571,8 +3820,12 @@
           conf.className = "confirmacion" + (mensaje ? " visible" : "");
 
           document.getElementById("total-hoy").textContent = duracionDigital(trabajadoMs(eventos));
-          pintarTramosHoy(emp);
-          pintarPuntosEmpleado(emp);
+          if (puedeFichar) { pintarTramosHoy(emp); pintarPuntosEmpleado(emp); }
+          else {
+            var tramosPre = document.getElementById("tramos-hoy");
+            if (tramosPre) tramosPre.hidden = true;
+            pintarPuntosEmpleado(null);
+          }
           var tl = document.getElementById("timeline");
           tl.innerHTML = "";
           eventos.forEach(function (e) {
@@ -3698,7 +3951,7 @@
               '<div>Puesto: <strong>' + esc(emp.puesto) + '</strong></div>' +
               '<div>Contrato: <strong>' + horasTexto(horasContratoDe(emp)) + ' al día</strong></div>' +
               '<div>Horario de hoy: <strong>' + (segsHoy.length ? resumenSegmentos(segsHoy) : "Sin horario") + '</strong></div>' +
-              '<div>PIN: <strong>' + (pinCreadoDe(emp) ? "Creado por el empleado" : "Sin crear todavía") + '</strong></div>' +
+              '<div>PIN: <strong>' + (pinSeguroCreadoDe(emp) ? "Creado por el empleado" : "Sin crear todavía") + '</strong></div>' +
               '</div>' + registros;
             cont.appendChild(card);
           });
@@ -3717,16 +3970,18 @@
            Si el envío automático falla (por ejemplo, porque la sesión es anterior
            al permiso), se abre la app de correo del jefe con el texto ya escrito,
            como antes, para que la invitación salga igualmente. */
-        var AVISO_INVITACION = "La invitación se envía sola desde tu correo de Google. El empleado la abre en su móvil, elige su nombre y crea su PIN.";
+        var AVISO_INVITACION = "La invitación se envía sola desde tu correo de Google, con un enlace personal de un solo uso. El empleado la abre en su móvil y crea su PIN; sin ese enlace nadie puede crear su PIN por él.";
         function textoInvitacion(emp) {
           var lineas = [];
           lineas.push("Hola, " + emp.nombre + ":");
           lineas.push("");
           lineas.push("Ya estás dado de alta en la app de control horario para fichar desde tu móvil.");
           lineas.push("");
-          lineas.push("Abre la app de control horario en tu móvil con el enlace que te ha pasado tu jefe, elige tu nombre y crea tu PIN de 4 cifras la primera vez que entres a fichar. Ese PIN lo eliges tú y solo lo sabes tú.");
+          lineas.push("Abre la app en tu móvil con el enlace personal de abajo, elige tu nombre y crea tu PIN de 4 cifras. Ese PIN lo eliges tú y solo lo sabes tú. Con el QR del local no se puede crear el PIN: hace falta este enlace.");
           lineas.push("");
-          lineas.push("Abre la app aquí: " + (enlaceEmpresa() || window.location.href));
+          lineas.push("Abre la app aquí: " + (enlaceInvitacionEmpleado(emp) || window.location.href));
+          lineas.push("");
+          lineas.push("Ese enlace es solo para ti y sirve una vez, para crear tu PIN. No lo compartas.");
           lineas.push("");
           lineas.push("A partir de ahí, ficha con tu nombre y tu PIN cada vez que entres, hagas una pausa, vuelvas o salgas.");
           return { asunto: "Invitación para fichar — Control horario", cuerpo: lineas.join("\n") };
@@ -3906,10 +4161,10 @@
               '<div class="campo"><label>Correo</label><input type="email" data-campo="correo" value="' + esc(emp.correo) + '" autocomplete="off" /></div>' +
               '<div class="campo"><label>Horas de contrato al día</label><input type="number" data-campo="horas" min="0.5" max="16" step="0.5" inputmode="decimal" value="' + horasContratoDe(emp) + '" /></div>' +
               horarioHTML(emp) +
-              '<p class="pin-ayuda" style="margin:16px 0 12px;">PIN para fichar: <strong>' + (pinCreadoDe(emp) ? "creado por el empleado (solo lo sabe él)" : "todavía sin crear; lo creará al entrar por primera vez") + '</strong></p>' +
+              '<p class="pin-ayuda" style="margin:16px 0 12px;">PIN para fichar: <strong>' + (pinSeguroCreadoDe(emp) ? "creado por el empleado (solo lo sabe él)" : "todavía sin crear; lo creará desde su invitación personal") + '</strong></p>' +
               '<p class="form-error"></p>' +
               '<p class="form-ok' + (nota ? " visible" : "") + '">' + esc(nota) + '</p>' +
-              (pinCreadoDe(emp) ? "" : bloqueInvitacionHTML(emp)) +
+              (pinSeguroCreadoDe(emp) ? "" : bloqueInvitacionHTML(emp)) +
               '<div class="form-botones">' +
               '<button type="button" class="btn-guardar">Guardar</button>' +
               '<button type="button" class="btn-reset-pin' + (resetArmadoId === emp.id ? " armado" : "") + '">' +
@@ -4017,8 +4272,8 @@
             });
 
             btnReset.addEventListener("click", function () {
-              if (!pinCreadoDe(emp)) {
-                notasGuardado[emp.id] = "Este empleado todavía no ha creado su PIN: lo creará la primera vez que entre a fichar.";
+              if (!pinSeguroCreadoDe(emp)) {
+                notasGuardado[emp.id] = "Este empleado todavía no ha creado su PIN: lo creará desde su enlace personal de invitación por correo. Si no lo tiene, envíale la invitación desde su tarjeta.";
                 pintarEmpleadosAdmin();
                 return;
               }
@@ -4031,12 +4286,36 @@
               }
               if (resetArmadoTimer) clearTimeout(resetArmadoTimer);
               resetArmadoId = null;
-              // Resetear deja el PIN vacío: el empleado crea uno nuevo al entrar. El jefe nunca ve el PIN.
+              // Resetear deja el PIN vacío y genera una invitación personal
+              // nueva: el empleado crea su PIN nuevo desde ese enlace, y las
+              // vinculaciones de aparatos anteriores dejan de valer.
               emp.pin = "";
               emp.pinHash = "";
+              emp.pinSalt = "";
+              emp.pinIter = 0;
+              emp.pinVersion = 2;
               emp.pinCreado = false;
+              emp.invToken = aleatorioHex(24);
+              emp.invHash = "";
+              emp.requiereInvitacion = true;
               guardarAjustes();
-              nubeActualizarEmpleado(emp, { pinHash: "", pinCreado: false });
+              sha256Hex(emp.invToken).then(function (hInv) {
+                emp.invHash = hInv;
+                guardarAjustes();
+                if (fbDb && empresaActual && modoJefeNube) {
+                  var lote = fbDb.batch();
+                  lote.update(refEmpleados(empresaActual).doc(emp.id), {
+                    pinHash: "", pinSalt: "", pinIter: 0, pinVersion: 2, pinCreado: false,
+                    invHash: hInv, authUids: {}
+                  });
+                  // Sin merge: el directorio queda reescrito entero (también
+                  // si tuviera campos extra de antes, que las reglas rechazan).
+                  lote.set(refDirectorio(empresaActual).doc(emp.id), datosDirectorioDe(emp));
+                  lote.commit().catch(function () { marcarEmpPendienteNube(emp.id); });
+                } else {
+                  marcarEmpPendienteNube(emp.id);
+                }
+              });
               if (fichajeId === emp.id) fichajeId = null;
               if (empleadoActual === emp.id) {
                 pinFicharTecleado = "";
@@ -4045,7 +4324,7 @@
                 pinPasoCrear = 1;
                 pinPasoCambiar = "actual";
               }
-              notasGuardado[emp.id] = "✔ PIN reseteado: el empleado creará uno nuevo la próxima vez que entre a fichar.";
+              notasGuardado[emp.id] = "✔ PIN reseteado: envíale la invitación por correo y creará uno nuevo desde su enlace personal.";
               pintar();
             });
 
@@ -4288,7 +4567,7 @@
         }
 
         function pintarAdmin() {
-          document.getElementById("aviso-pin").hidden = !(ajustes.pin === "0000" && !avisoPinDescartado);
+          document.getElementById("aviso-pin").hidden = !ajustes.pinPendienteCambio;
           document.getElementById("pin-ok").hidden = !pinRecienCambiado;
           pintarRegistros();
           pintarDescargas();
@@ -4356,7 +4635,10 @@
         }
         function mostrarVista(cual) {
           pararCamara();
-          if (cual === "admin" && !desbloqueado) cual = "pin";
+          if (cual === "admin" && (!desbloqueado || !adminSesionValida() || ajustes.pinPendienteCambio)) {
+            desbloqueado = false; cual = "pin";
+          }
+          if (cual === "admin") adminRecordar(); // abrir Administración renueva los 30 minutos
           if (cual === "empleado-admin" && !empleadoDentro()) cual = "empleado";
           document.getElementById("vista-empleado").hidden = cual !== "empleado";
           document.getElementById("vista-empleado-admin").hidden = cual !== "empleado-admin";
@@ -4389,25 +4671,53 @@
             puntos[i].className = "pin-punto" + (i < pinTecleado.length ? " lleno" : "");
           }
         }
+        var pinAdminComprobando = false;
         function pinPulsar(digito) {
-          document.getElementById("pin-error").className = "pin-error";
+          var errorEl = document.getElementById("pin-error");
+          errorEl.className = "pin-error";
+          if (pinAdminComprobando) return;
+          var restante = bloqueoPinRestante("admin");
+          if (restante > 0) {
+            errorEl.textContent = textoBloqueoPin(restante);
+            errorEl.className = "pin-error visible";
+            return;
+          }
           if (pinTecleado.length >= 4) return;
           pinTecleado += digito;
           pintarPin();
-          if (pinTecleado.length === 4) {
-            if (pinTecleado === ajustes.pin) {
+          if (pinTecleado.length < 4) return;
+          var entrada = pinTecleado;
+          pinTecleado = "";
+          pintarPin();
+          // PIN de fábrica: ya no abre Administración; obliga a crear uno nuevo.
+          if (ajustes.pinPendienteCambio) {
+            if (entrada === "0000") {
+              registrarAciertoPin("admin");
+              document.getElementById("pin-cambio-obligatorio").hidden = false;
+              errorEl.textContent = "Crea tu PIN nuevo aquí abajo para entrar.";
+              errorEl.className = "pin-error visible";
+            } else {
+              var esperaFab = registrarFalloPin("admin");
+              errorEl.textContent = esperaFab ? textoBloqueoPin(esperaFab) : "PIN incorrecto, inténtalo de nuevo";
+              errorEl.className = "pin-error visible";
+            }
+            return;
+          }
+          pinAdminComprobando = true;
+          verificarPinAdmin(entrada).then(function (ok) {
+            pinAdminComprobando = false;
+            if (ok) {
+              registrarAciertoPin("admin");
               desbloqueado = true;
               adminRecordar();
-              pinTecleado = "";
-              pintarPin();
               pintar();
               mostrarVista("admin");
             } else {
-              pinTecleado = "";
-              pintarPin();
-              document.getElementById("pin-error").className = "pin-error visible";
+              var espera = registrarFalloPin("admin");
+              errorEl.textContent = espera ? textoBloqueoPin(espera) : "PIN incorrecto, inténtalo de nuevo";
+              errorEl.className = "pin-error visible";
             }
-          }
+          });
         }
 
         /* ---------- Secciones plegables de Administración: cabecera con ▸/▾ ---------- */
@@ -4472,8 +4782,8 @@
           }).catch(function () {});
         }
         function intentarEntrarAdmin() {
-          if (window.location.protocol === "file:") { mostrarVista("admin"); return; }
-          if (!googleRegistrado()) { desbloqueado = false; mostrarPuertaGoogle(""); return; }
+          if (window.location.protocol === "file:") { mostrarVista("admin"); return; } // mostrarVista pide el PIN si no hay sesión
+          if (!googleRegistrado() && window.location.protocol !== "file:") { desbloqueado = false; mostrarPuertaGoogle(""); return; }
           // Ya registrado en este aparato: directo al PIN (mostrarVista enseña el PIN
           // solo si este aparato aún no lo tiene recordado; si lo tiene, entra
           // directa a Administración, sin pedir el PIN otra vez).
@@ -4551,12 +4861,23 @@
           } else {
             titulo.textContent = "2. Escribe tu PIN";
             texto.textContent = "Hola, " + nombre + ". Escribe tu PIN de 4 cifras para fichar";
-            ayuda.textContent = "Si lo has olvidado, el jefe puede resetearlo en Administración para que crees uno nuevo.";
+            ayuda.textContent = "Si lo has olvidado, el jefe puede resetearlo en Administración y enviarte una invitación nueva por correo para que crees uno nuevo desde ese enlace.";
           }
         }
+        var pinFicharComprobando = false;
         function pinFicharPulsar(digito) {
           var errorEl = document.getElementById("fichar-pin-error");
           errorEl.className = "pin-error";
+          if (pinFicharComprobando) return;
+          var empPrevio = empleadoPorId(empleadoActual);
+          if (empPrevio && pinModo !== "crear") {
+            var restantePrevio = bloqueoPinRestante("emp:" + empPrevio.id);
+            if (restantePrevio > 0) {
+              errorEl.textContent = textoBloqueoPin(restantePrevio);
+              errorEl.className = "pin-error visible";
+              return;
+            }
+          }
           if (pinFicharTecleado.length >= 4) return;
           pinFicharTecleado += digito;
           pintarPinFichar();
@@ -4572,6 +4893,10 @@
             errorEl.textContent = textoError;
             errorEl.className = "pin-error visible";
           }
+          function falloPin(textoError) {
+            var espera = registrarFalloPin("emp:" + emp.id);
+            fallo(espera ? textoBloqueoPin(espera) : textoError);
+          }
           if (pinModo === "crear") {
             if (pinPasoCrear === 1) {
               pinTemporal = entrada;
@@ -4584,11 +4909,18 @@
               var pinNuevoCrear = entrada;
               pinTemporal = "";
               pinPasoCrear = 1;
+              pinFicharComprobando = true;
               fijarPinEmpleado(emp, pinNuevoCrear).then(function () {
+                pinFicharComprobando = false;
+                registrarAciertoPin("emp:" + emp.id);
                 pinModo = "entrar";
                 fichajeId = emp.id;
                 mensaje = "✔ Tu PIN ya está creado. A partir de ahora ficha con él.";
+                trasEntrarEmpleado(emp);
                 pintar();
+              }, function (eCrear) {
+                pinFicharComprobando = false;
+                fallo((eCrear && eCrear.mensaje) || "No se ha podido crear tu PIN. Inténtalo otra vez.");
               });
             } else {
               pinTemporal = "";
@@ -4599,13 +4931,16 @@
           }
           if (pinModo === "cambiar") {
             if (pinPasoCambiar === "actual") {
+              pinFicharComprobando = true;
               pinCorrectoDe(emp, entrada).then(function (ok) {
+                pinFicharComprobando = false;
                 if (ok) {
+                  registrarAciertoPin("emp:" + emp.id);
                   pinPasoCambiar = "nuevo1";
                   pintarPinFichar();
                   pintarTextosPinFichar(emp);
                 } else {
-                  fallo("Ese no es tu PIN actual. Inténtalo de nuevo.");
+                  falloPin("Ese no es tu PIN actual. Inténtalo de nuevo.");
                 }
               });
               return;
@@ -4621,11 +4956,16 @@
               var pinNuevoCambiar = entrada;
               pinTemporal = "";
               pinPasoCambiar = "actual";
+              pinFicharComprobando = true;
               fijarPinEmpleado(emp, pinNuevoCambiar).then(function () {
+                pinFicharComprobando = false;
                 pinModo = "entrar";
                 cambiandoPin = false;
                 mensaje = "✔ Tu PIN ha cambiado. La próxima vez ficha con el PIN nuevo.";
                 pintar();
+              }, function (eCambiar) {
+                pinFicharComprobando = false;
+                fallo((eCambiar && eCambiar.mensaje) || "No se ha podido cambiar tu PIN. Inténtalo otra vez.");
               });
             } else {
               pinTemporal = "";
@@ -4634,14 +4974,23 @@
             }
             return;
           }
-          // Modo entrar: el PIN ya existe y solo lo conoce el empleado.
+          // Modo entrar: el PIN se comprueba contra la nube (las reglas de
+          // Firestore comparan sin descargar el resumen) o, sin nube, contra
+          // el resumen lento guardado en este aparato.
+          pinFicharComprobando = true;
+          errorEl.textContent = "Comprobando tu PIN…";
+          errorEl.className = "pin-error visible";
           pinCorrectoDe(emp, entrada).then(function (ok) {
+            pinFicharComprobando = false;
+            errorEl.className = "pin-error";
             if (ok) {
+              registrarAciertoPin("emp:" + emp.id);
               fichajeId = emp.id;
               pintarPinFichar();
+              trasEntrarEmpleado(emp);
               pintar();
             } else {
-              fallo("PIN incorrecto, inténtalo de nuevo");
+              falloPin("PIN incorrecto, inténtalo de nuevo");
             }
           });
         }
@@ -4687,67 +5036,99 @@
           if (!pinValido(nuevo1)) {
             errorEl.textContent = "El PIN nuevo tiene que tener 4 cifras.";
             errorEl.className = "form-error visible";
-            return false;
+            return Promise.resolve(false);
+          }
+          if (nuevo1 === "0000") {
+            errorEl.textContent = "Ese es el PIN de fábrica y lo puede adivinar cualquiera. Elige otro PIN.";
+            errorEl.className = "form-error visible";
+            return Promise.resolve(false);
           }
           if (nuevo1 !== nuevo2) {
             errorEl.textContent = "El PIN nuevo y su repetición no coinciden. Escríbelo otra vez.";
             errorEl.className = "form-error visible";
-            return false;
+            return Promise.resolve(false);
           }
-          ajustes.pin = nuevo1;
-          guardarAjustes();
-          // La marca de «ya entré» se renueva con el PIN nuevo: quien lo
-          // acaba de cambiar está dentro y no tiene que volver a teclearlo
-          // ni en esta visita ni en las siguientes en este aparato.
-          adminRecordar();
-          pinRecienCambiado = true;
-          avisoPinDescartado = true;
-          if (okEl) {
-            okEl.textContent = "✔ PIN cambiado y guardado.";
-            okEl.className = "form-ok visible";
-          }
-          return true;
+          return crearHashPin(nuevo1).then(function (h) {
+            ajustes.pinHashAdmin = h.hash;
+            ajustes.pinSalAdmin = h.sal;
+            ajustes.pinIterAdmin = h.iter;
+            ajustes.pinPendienteCambio = false;
+            delete ajustes.pin;
+            guardarAjustes();
+            desbloqueado = true;
+            adminRecordar();
+            pinRecienCambiado = true;
+            if (okEl) {
+              okEl.textContent = "✔ PIN cambiado y guardado.";
+              okEl.className = "form-ok visible";
+            }
+            return true;
+          });
         }
 
         document.getElementById("btn-guardar-pin-aviso").addEventListener("click", function () {
-          var ok = guardarPinDesde(
+          guardarPinDesde(
             document.getElementById("pin-nuevo-1").value,
             document.getElementById("pin-nuevo-2").value,
             document.getElementById("aviso-pin-error"),
             null
-          );
-          if (ok) {
-            document.getElementById("pin-nuevo-1").value = "";
-            document.getElementById("pin-nuevo-2").value = "";
-            pintarAdmin();
-          }
+          ).then(function (ok) {
+            if (ok) {
+              document.getElementById("pin-nuevo-1").value = "";
+              document.getElementById("pin-nuevo-2").value = "";
+              pintarAdmin();
+            }
+          });
         });
-        document.getElementById("btn-sin-cambiar").addEventListener("click", function () {
-          avisoPinDescartado = true;
-          pintarAdmin();
+        document.getElementById("btn-guardar-pin-obligatorio").addEventListener("click", function () {
+          guardarPinDesde(
+            document.getElementById("pin-oblig-1").value,
+            document.getElementById("pin-oblig-2").value,
+            document.getElementById("pin-oblig-error"),
+            null
+          ).then(function (ok) {
+            if (ok) {
+              document.getElementById("pin-oblig-1").value = "";
+              document.getElementById("pin-oblig-2").value = "";
+              document.getElementById("pin-cambio-obligatorio").hidden = true;
+              pintar();
+              mostrarVista("admin");
+            }
+          });
         });
         document.getElementById("btn-guardar-pin").addEventListener("click", function () {
           var errorEl = document.getElementById("pin-cambio-error");
           var okEl = document.getElementById("pin-cambio-ok");
           errorEl.className = "form-error";
           okEl.className = "form-ok";
-          if (document.getElementById("pin-actual").value !== ajustes.pin) {
-            errorEl.textContent = "El PIN actual no es correcto.";
+          var restante = bloqueoPinRestante("admin");
+          if (restante > 0) {
+            errorEl.textContent = textoBloqueoPin(restante);
             errorEl.className = "form-error visible";
             return;
           }
-          var ok = guardarPinDesde(
-            document.getElementById("pin-cambio-1").value,
-            document.getElementById("pin-cambio-2").value,
-            errorEl,
-            okEl
-          );
-          if (ok) {
-            document.getElementById("pin-actual").value = "";
-            document.getElementById("pin-cambio-1").value = "";
-            document.getElementById("pin-cambio-2").value = "";
-            pintarAdmin();
-          }
+          verificarPinAdmin(document.getElementById("pin-actual").value).then(function (esActual) {
+            if (!esActual) {
+              var espera = registrarFalloPin("admin");
+              errorEl.textContent = espera ? textoBloqueoPin(espera) : "El PIN actual no es correcto.";
+              errorEl.className = "form-error visible";
+              return;
+            }
+            registrarAciertoPin("admin");
+            return guardarPinDesde(
+              document.getElementById("pin-cambio-1").value,
+              document.getElementById("pin-cambio-2").value,
+              errorEl,
+              okEl
+            ).then(function (ok) {
+              if (ok) {
+                document.getElementById("pin-actual").value = "";
+                document.getElementById("pin-cambio-1").value = "";
+                document.getElementById("pin-cambio-2").value = "";
+                pintarAdmin();
+              }
+            });
+          });
         });
 
         /* ---------- Añadir empleado ---------- */
@@ -4776,16 +5157,20 @@
           }
           // Sin PIN: lo crea el propio empleado la primera vez que entra a fichar.
           // Sin horario: se pone después en su tarjeta, si lo tiene.
-          var nuevo = { id: "emp" + Date.now(), nombre: nombre, puesto: puesto, correo: correo, pin: "", pinHash: "", pinCreado: false, horasContrato: horasNuevo, horario: {}, rotacion: null, turnosPropios: null, diasVacaciones: null };
+          var nuevo = { id: "emp" + Date.now(), nombre: nombre, puesto: puesto, correo: correo, pin: "", pinHash: "", pinSalt: "", pinIter: 0, pinVersion: 2, pinCreado: false, invToken: aleatorioHex(24), invHash: "", requiereInvitacion: true, horasContrato: horasNuevo, horario: {}, rotacion: null, turnosPropios: null, diasVacaciones: null };
           ajustes.empleados.push(nuevo);
           guardarAjustes();
-          nubeAnadirEmpleado(nuevo);
+          sha256Hex(nuevo.invToken).then(function (hInv) {
+            nuevo.invHash = hInv;
+            guardarAjustes();
+            nubeAnadirEmpleado(nuevo);
+          });
           notasGuardado[nuevo.id] = "✔ Empleado añadido y guardado.";
           document.getElementById("nuevo-nombre").value = "";
           document.getElementById("nuevo-puesto").value = "";
           document.getElementById("nuevo-correo").value = "";
           document.getElementById("nuevo-horas").value = "8";
-          okEl.textContent = "✔ " + nombre + " ya está en la lista de empleados. Creará su PIN la primera vez que entre a fichar.";
+          okEl.textContent = "✔ " + nombre + " ya está en la lista de empleados. Creará su PIN desde su enlace personal de invitación por correo.";
           okEl.className = "form-ok visible";
           // La invitación queda a la vista justo tras guardar: un toque y el jefe la manda desde su correo.
           ultimoAnadidoId = nuevo.id;
@@ -5164,7 +5549,9 @@
           var empleados = ajustes.empleados.map(function (emp) {
             var copia = {};
             // Ni el PIN ni su resumen salen de la app: la copia de Drive solo dice si está creado.
-            Object.keys(emp).forEach(function (k) { if (k !== "pin" && k !== "pinHash") copia[k] = emp[k]; });
+            Object.keys(emp).forEach(function (k) {
+              if (["pin", "pinHash", "pinSalt", "pinIter", "invToken", "invHash"].indexOf(k) < 0) copia[k] = emp[k];
+            });
             copia.pinCreado = pinCreadoDe(emp);
             return copia;
           });
@@ -5310,6 +5697,7 @@
         /* ---------- Desplegable «¿Quién eres?» ---------- */
         document.getElementById("sel-empleado").addEventListener("change", function () {
           empleadoActual = this.value ? this.value : null;
+          if (fichajeId && fichajeId !== empleadoActual) { fichajeId = null; soltarSubsPropias(); }
           mensaje = "";
           pinFicharTecleado = "";
           cambiandoPin = false;
@@ -6487,6 +6875,12 @@
         // y las horas de hoy. Solo se tocan esos textos, no se repinta la pantalla.
         setInterval(function () {
           reloj();
+          if (desbloqueado && !adminSesionValida()) {
+            desbloqueado = false;
+            adminOlvidar();
+            var vistaAdminCad = document.getElementById("vista-admin");
+            if (vistaAdminCad && !vistaAdminCad.hidden) mostrarVista("pin");
+          }
           // El cierre automático se revisa cada segundo: en cuanto se cumplen
           // las horas, la jornada se cierra en esa hora exacta, sin esperar a
           // que nadie toque nada. Si ha cerrado algo, se repinta la pantalla.
@@ -6528,8 +6922,9 @@
            empresa (su nombre) y las subcolecciones employees y records. El jefe entra con
            Google (la misma entrada de la rueda dentada da también la sesión de la nube) y
            ve llegar los fichajes al momento; el empleado abre el enlace ?empresa={uid},
-           entra anónimo, elige su nombre y ficha con su PIN, que en la nube se guarda solo
-           como resumen SHA-256, nunca en claro. Sin sesión de Google ni enlace de empresa,
+           entra anónimo, elige su nombre en el directorio mínimo y, tras verificar su PIN
+           contra las reglas de Firestore, solo recibe sus fichajes y sus vacaciones.
+           Sin sesión de Google ni enlace de empresa,
            la app sigue funcionando solo en este aparato, como hasta ahora. */
         var firebaseConfig = { apiKey: "AIzaSyAp898qm-zYnPlDOeqTM2OBMO42FImfEOA", authDomain: "control-horario-516520.firebaseapp.com", projectId: "control-horario-516520", storageBucket: "control-horario-516520.firebasestorage.app", messagingSenderId: "704836709347", appId: "1:704836709347:web:1a2797e4630749c7788ed6" };
         var CLAVE_EMPRESA_NUBE = "control-horario-empresa-v1";
@@ -6538,6 +6933,7 @@
         var empresaActual = null;   // empresa activa en este aparato (uid del jefe)
         var modoJefeNube = false;
         var nubeSubs = [];
+        var nubeSubsPropias = []; // suscripciones del empleado ya verificado (solo lo suyo)
         var nubeIniciada = false;
         var anonIntentado = false;
         var anonReintentos = 0;
@@ -6545,24 +6941,88 @@
         var nubeJefeEsperas = [];       // avisos pendientes de «la empresa ya está activa en la nube»
         var empresaRecordada = "";
         try { empresaRecordada = localStorage.getItem(CLAVE_EMPRESA_NUBE) || ""; } catch (e) {}
-        // El enlace de invitación manda: ?empresa={uid del jefe} se recuerda en este aparato.
+        // El enlace de empresa manda: ?empresa={uid del jefe} se recuerda en
+        // este aparato. La invitación personal añade &empleado= y &inv= (un
+        // código largo de un solo uso para crear el PIN la primera vez).
+        // Tras leerlos se borran de la barra de direcciones para que no queden
+        // en el historial ni se compartan sin querer.
+        var invitacionPendiente = null;
         try {
-          var empUrlNube = new URLSearchParams(window.location.search).get("empresa");
+          var paramsNube = new URLSearchParams(window.location.search);
+          var empUrlNube = paramsNube.get("empresa");
           if (empUrlNube) {
             empresaRecordada = empUrlNube;
             try { localStorage.setItem(CLAVE_EMPRESA_NUBE, empUrlNube); } catch (e) {}
           }
+          var invEmpleado = paramsNube.get("empleado");
+          var invCodigo = paramsNube.get("inv");
+          if (invEmpleado && invCodigo) {
+            invitacionPendiente = { empresa: empresaRecordada, empleadoId: invEmpleado, codigo: invCodigo };
+            try { sessionStorage.setItem("control-horario-invitacion-v1", JSON.stringify(invitacionPendiente)); } catch (eInv) {}
+            empleadoActual = invEmpleado;
+          } else {
+            try {
+              var invGuardada = JSON.parse(sessionStorage.getItem("control-horario-invitacion-v1") || "null");
+              if (invGuardada && invGuardada.empleadoId && invGuardada.codigo) {
+                invitacionPendiente = invGuardada;
+                empleadoActual = invGuardada.empleadoId;
+              }
+            } catch (eInv2) {}
+          }
+          if (window.location.search && window.history && history.replaceState) {
+            history.replaceState(null, "", window.location.pathname + window.location.hash);
+          }
         } catch (e) {}
+        function codigoInvitacionPara(emp) {
+          if (invitacionPendiente && emp && invitacionPendiente.empleadoId === emp.id &&
+              (!invitacionPendiente.empresa || invitacionPendiente.empresa === (empresaActual || empresaRecordada))) {
+            return invitacionPendiente.codigo || "";
+          }
+          return "";
+        }
+        function olvidarInvitacion() {
+          invitacionPendiente = null;
+          try { sessionStorage.removeItem("control-horario-invitacion-v1"); } catch (eInv3) {}
+        }
 
         function enlaceEmpresa() {
           var id = empresaActual || empresaRecordada || "";
           if (!id) return null;
           return window.location.href.split(/[?#]/)[0] + "?empresa=" + encodeURIComponent(id);
         }
+        // Enlace personal de invitación: lleva el código de un solo uso con el
+        // que ese empleado, y solo él, puede crear su PIN la primera vez.
+        function enlaceInvitacionEmpleado(emp) {
+          var base = enlaceEmpresa();
+          if (!base || !emp) return base;
+          if (!emp.invToken) return base;
+          return base + "&empleado=" + encodeURIComponent(emp.id) + "&inv=" + encodeURIComponent(emp.invToken);
+        }
 
-        /* ---------- PIN en la nube: solo el resumen SHA-256 ---------- */
+        /* ---------- PIN en la nube: nunca se descarga el resumen ----------
+           Diseño sin servidor propio (auditoría G1/G2, 16-12-2026):
+           - «directorio» es lo único listable sin PIN: nombre, puesto, si el
+             PIN está creado y su sal. Sin correos, sin horarios, sin resúmenes.
+           - El resumen lento con sal (PBKDF2) vive en «employees», que solo
+             lee el jefe o el propio empleado ya vinculado.
+           - Para comprobar el PIN, el aparato calcula la prueba y pide a
+             Firestore vincular su sesión anónima al empleado; las reglas
+             comparan la prueba con el resumen guardado SIN enseñarlo. Si el
+             PIN es correcto, la vinculación (authUids, caduca a las 12 h)
+             permite leer solo sus registros y sus solicitudes. Si es
+             incorrecto, Firestore rechaza la escritura.
+           - Cada intento pasa antes por «intentosPin»: las reglas exigen al
+             menos 3 segundos entre intentos de ese empleado, venga de donde
+             venga, para que adivinar 10.000 PIN lleve horas y no segundos.
+           - Crear el PIN la primera vez exige el código de invitación
+             personal que el jefe manda por correo (de un solo uso): quien
+             escanee el QR del local no puede crear el PIN de otro.
+           Límite honesto: sin Cloud Functions de pago no hay verificación en
+           servidor de verdad; esto es lo más cerca que dejan las reglas. Un
+           PIN de 4 cifras sigue siendo adivinable con paciencia y muchas
+           sesiones anónimas: App Check y el límite de ritmo lo frenan, no lo
+           hacen imposible. */
         function resumenSimplePin(texto) {
-          // Solo para contextos sin crypto.subtle (p. ej. abrir el archivo en local).
           var h = 0x811c9dc5, s = String(texto);
           for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
           return "local" + (h >>> 0).toString(16) + "-" + s.length;
@@ -6570,33 +7030,189 @@
         function sha256Hex(texto) {
           if (window.crypto && crypto.subtle && crypto.subtle.digest) {
             return crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(texto))).then(function (buf) {
-              var bytes = new Uint8Array(buf), hex = "";
-              for (var i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
-              return hex;
+              return hexDeBytes(new Uint8Array(buf));
             }).catch(function () { return resumenSimplePin(texto); });
           }
           return Promise.resolve(resumenSimplePin(texto));
         }
+        var CLAVE_VERIFICADOR_LOCAL = "control-horario-verificador-local-v1";
+        function guardarVerificadorLocal(emp, sal, iter, hash) {
+          try {
+            localStorage.setItem(CLAVE_VERIFICADOR_LOCAL, JSON.stringify({
+              empresa: empresaActual || empresaRecordada || "", empleadoId: emp.id,
+              sal: sal, iter: iter, hash: hash
+            }));
+          } catch (eVer) {}
+        }
+        // Sin conexión: solo puede entrar quien ya entró bien en este aparato
+        // (su propio resumen lento, de un solo empleado). Los fichajes quedan
+        // en la cola y suben al volver internet; si la vinculación caducó,
+        // habrá que escribir el PIN otra vez con conexión para que suban.
+        function verificarPinSinConexion(emp, pin) {
+          var v = null;
+          try { v = JSON.parse(localStorage.getItem(CLAVE_VERIFICADOR_LOCAL) || "null"); } catch (eVer2) {}
+          if (!v || v.empleadoId !== emp.id) return Promise.resolve(false);
+          if (v.empresa && empresaRecordada && v.empresa !== empresaRecordada) return Promise.resolve(false);
+          return verificarHashPin(pin, v.sal, v.iter, v.hash);
+        }
+        function esperarSesionNube(ms) {
+          if (fbDb && fbUsuario && empresaActual) return Promise.resolve(true);
+          intentarSesionAnonimaEmpresa();
+          return esperarEmpresaActiva(ms || 8000).then(function () {
+            return !!(fbDb && fbUsuario && empresaActual);
+          });
+        }
+        function registrarIntentoPinNube(empId, reintento) {
+          var ref = refIntentosPin(empresaActual).doc(empId);
+          return ref.set({
+            uid: fbUsuario.uid,
+            ultimo: firebase.firestore.FieldValue.serverTimestamp(),
+            n: firebase.firestore.FieldValue.increment(1)
+          }, { merge: true }).then(function () { return true; }, function (e) {
+            var codigo = String((e && e.code) || "");
+            if (!reintento && codigo.indexOf("permission-denied") >= 0) {
+              // Otro intento hace menos de 3 segundos: se espera y se reintenta una vez.
+              return new Promise(function (resolve) { setTimeout(resolve, 3300); })
+                .then(function () { return registrarIntentoPinNube(empId, true); });
+            }
+            return false;
+          });
+        }
+        function verificarPinNube(emp, pin) {
+          // PIN antiguo anulado (N2): sin sal no hay entrada, ni siquiera
+          // sin conexión. El empleado crea un PIN nuevo con su invitación.
+          if (!(emp.pinSalt && emp.pinIter)) return Promise.resolve(false);
+          return esperarSesionNube(8000).then(function (haySesion) {
+            if (!haySesion) return verificarPinSinConexion(emp, pin);
+            return pbkdf2Hex(pin, emp.pinSalt, emp.pinIter).then(function (prueba) {
+              if (!prueba) return verificarPinSinConexion(emp, pin);
+              return registrarIntentoPinNube(emp.id, false).then(function (intentoOk) {
+                if (!intentoOk) return false;
+                var campos = { pinPrueba: prueba };
+                campos["authUids." + fbUsuario.uid] =
+                  firebase.firestore.Timestamp.fromMillis(Date.now() + 12 * 60 * 60 * 1000);
+                return refEmpleados(empresaActual).doc(emp.id).update(campos).then(function () {
+                  var borrarPrueba = {};
+                  borrarPrueba.pinPrueba = firebase.firestore.FieldValue.delete();
+                  return refEmpleados(empresaActual).doc(emp.id).update(borrarPrueba).catch(function () {})
+                    .then(function () { return refEmpleados(empresaActual).doc(emp.id).get(); })
+                    .then(function (doc) {
+                      var d = (doc && doc.data && doc.data()) || {};
+                      if (!d.pinHash || d.pinHash !== prueba) {
+                        // Solo puede pasar si las reglas nuevas aún no están
+                        // puestas en Firebase: la escritura salió sin comprobar
+                        // el PIN. Se desvincula y se da por incorrecto.
+                        var desvincular = {};
+                        desvincular["authUids." + fbUsuario.uid] = firebase.firestore.FieldValue.delete();
+                        return refEmpleados(empresaActual).doc(emp.id).update(desvincular)
+                          .catch(function () {}).then(function () { return false; });
+                      }
+                      aplicarDatosEmpleadoPropio(emp, d);
+                      guardarVerificadorLocal(emp, d.pinSalt || emp.pinSalt, d.pinIter || emp.pinIter, d.pinHash);
+                      return true;
+                    });
+                }, function (e) {
+                  var codigo = String((e && e.code) || "");
+                  if (codigo.indexOf("permission-denied") >= 0) return false; // PIN incorrecto
+                  return verificarPinSinConexion(emp, pin); // sin conexión u otro fallo
+                });
+              });
+            });
+          });
+        }
         function pinCorrectoDe(emp, pin) {
-          if (empresaActual) {
-            return sha256Hex(pin).then(function (h) { return !!emp.pinHash && h === emp.pinHash; });
-          }
-          return Promise.resolve(pin === emp.pin);
+          if (empresaActual || empresaRecordada) return verificarPinNube(emp, pin);
+          if (emp.pinHash && emp.pinSalt) return verificarHashPin(pin, emp.pinSalt, emp.pinIter, emp.pinHash);
+          return Promise.resolve(!!emp.pin && pin === emp.pin); // local antiguo aún sin migrar
         }
         function fijarPinEmpleado(emp, pin) {
-          if (empresaActual) {
-            return sha256Hex(pin).then(function (h) {
+          if (!(empresaActual || empresaRecordada)) {
+            return crearHashPin(pin).then(function (h) {
               emp.pin = "";
-              emp.pinHash = h;
+              emp.pinHash = h.hash; emp.pinSalt = h.sal; emp.pinIter = h.iter; emp.pinVersion = 2;
               emp.pinCreado = true;
               guardarAjustes();
-              nubeActualizarEmpleado(emp, { pinHash: h, pinCreado: true });
             });
           }
-          emp.pin = pin;
-          emp.pinCreado = true;
+          var creando = !pinSeguroCreadoDe(emp);
+          // Crear el PIN en la nube exige siempre el enlace personal de
+          // invitación (R1), aunque el directorio viejo no lo marcara: las
+          // reglas rechazan crear sin invHash y sin prueba.
+          if (creando && !codigoInvitacionPara(emp)) {
+            return Promise.reject({ mensaje: "Para crear tu PIN necesitas el enlace personal de invitación que te ha enviado tu jefe por correo. El QR del local no vale para crear el PIN." });
+          }
+          return esperarSesionNube(8000).then(function (haySesion) {
+            if (!haySesion) throw { mensaje: "No hay conexión con tu empresa ahora mismo. Conéctate a internet e inténtalo otra vez." };
+            return crearHashPin(pin).then(function (h) {
+              if (!h.iter) throw { mensaje: "Este navegador no puede crear un PIN seguro. Abre la app desde su dirección https." };
+              var lote = fbDb.batch();
+              var camposEmp = {
+                pinHash: h.hash, pinSalt: h.sal, pinIter: h.iter, pinVersion: 2, pinCreado: true
+              };
+              var camposDir = {
+                nombre: emp.nombre || "", puesto: emp.puesto || "",
+                pinCreado: true, pinSalt: h.sal, pinIter: h.iter, requiereInvitacion: false
+              };
+              if (creando) {
+                camposEmp.invHash = "";
+                camposEmp["authUids." + fbUsuario.uid] =
+                  firebase.firestore.Timestamp.fromMillis(Date.now() + 12 * 60 * 60 * 1000);
+                return sha256Hex(codigoInvitacionPara(emp)).then(function (pruebaInv) {
+                  camposEmp.pinPruebaInv = pruebaInv;
+                  lote.update(refEmpleados(empresaActual).doc(emp.id), camposEmp);
+                  lote.set(refDirectorio(empresaActual).doc(emp.id), camposDir, { merge: true });
+                  return lote.commit();
+                }).then(function () {
+                  var borrar = { pinPruebaInv: firebase.firestore.FieldValue.delete() };
+                  return refEmpleados(empresaActual).doc(emp.id).update(borrar).catch(function () {});
+                });
+              }
+              lote.update(refEmpleados(empresaActual).doc(emp.id), camposEmp);
+              lote.set(refDirectorio(empresaActual).doc(emp.id), camposDir, { merge: true });
+              return lote.commit();
+            }).then(function () {
+              // Se relee lo guardado para dejar este aparato con la sal vigente.
+              return refEmpleados(empresaActual).doc(emp.id).get().then(function (doc) {
+                var d = (doc && doc.data && doc.data()) || {};
+                emp.pin = "";
+                emp.pinHash = d.pinHash || "";
+                emp.pinSalt = d.pinSalt || "";
+                emp.pinIter = d.pinIter || 0;
+                emp.pinVersion = 2;
+                emp.pinCreado = true;
+                emp.requiereInvitacion = false;
+                if (d.pinHash) guardarVerificadorLocal(emp, d.pinSalt, d.pinIter, d.pinHash);
+                olvidarInvitacion();
+                guardarAjustes();
+              });
+            }, function (e) {
+              if (e && e.mensaje) throw e;
+              var codigo = String((e && e.code) || "");
+              if (codigo.indexOf("permission-denied") >= 0) {
+                throw { mensaje: creando
+                  ? "La empresa no ha aceptado crear el PIN. Abre la app desde el enlace personal de invitación de tu correo; si ya lo hiciste, pide a tu jefe que te lo reenvíe."
+                  : "La empresa no ha aceptado cambiar el PIN. Vuelve a entrar con tu PIN actual e inténtalo otra vez." };
+              }
+              throw { mensaje: "No se ha podido guardar el PIN. Revisa tu conexión e inténtalo otra vez." };
+            });
+          });
+        }
+        // Tras entrar con su PIN, el empleado se suscribe solo a lo suyo.
+        function trasEntrarEmpleado(emp) {
+          if (!emp || modoJefeNube || !empresaActual) return;
+          // Lo de otros empleados que pudiera quedar en este aparato de la
+          // versión anterior deja de guardarse aquí.
+          var propios = {};
+          if (datos[emp.id]) propios[emp.id] = datos[emp.id];
+          datos = propios;
+          guardarFichajes();
+          ajustes.solicitudes = (ajustes.solicitudes || []).filter(function (sol) { return sol && sol.empleadoId === emp.id; });
+          colaSolNube = colaSolNube.filter(function (x) { return x && x.doc && x.doc.empleadoId === emp.id; });
+          guardarColaSolNube();
           guardarAjustes();
-          return Promise.resolve();
+          suscribirPropias(emp.id);
+          vaciarColaNube();
+          vaciarColaSolicitudes();
         }
 
         /* ---------- Referencias y documentos de Firestore ---------- */
@@ -6604,6 +7220,8 @@
         function refEmpleados(id) { return refEmpresa(id).collection("employees"); }
         function refRegistros(id) { return refEmpresa(id).collection("records"); }
         function refSolicitudes(id) { return refEmpresa(id).collection("solicitudes"); }
+        function refDirectorio(id) { return refEmpresa(id).collection("directorio"); }
+        function refIntentosPin(id) { return refEmpresa(id).collection("intentosPin"); }
         function idRegistroDe(empId, fecha) { return empId + "_" + fecha; }
         // Un registro por empleado y día: fecha, entrada, pausas, salida y horas trabajadas,
         // más la lista de eventos con la hora real de cada toque, que es lo que pinta la app.
@@ -6681,6 +7299,7 @@
         }
         function vaciarColaNube() {
           if (!fbDb || !fbUsuario || !empresaActual) return;
+          if (!modoJefeNube && !fichajeId) return; // empleado aún sin verificar su PIN
           if (typeof navigator !== "undefined" && navigator.onLine === false) return;
           colaNube.slice().forEach(function (item) {
             if (item.empresa !== empresaActual) return;
@@ -6743,7 +7362,7 @@
 
         /* ---------- Escrituras del jefe en la nube ---------- */
         function datosEmpleadoNube(emp) {
-          return {
+          var datosEmp = {
             nombre: emp.nombre || "",
             puesto: emp.puesto || "",
             correo: emp.correo || "",
@@ -6752,9 +7371,47 @@
             rotacion: emp.rotacion || null,
             turnosPropios: emp.turnosPropios || null,
             diasVacaciones: diasVacPropiosDe(emp),
-            pinHash: emp.pinHash || "",
-            pinCreado: pinCreadoDe(emp)
+            pinCreado: pinSeguroCreadoDe(emp)
           };
+          // El resumen del PIN solo se escribe si este aparato lo conoce de
+          // verdad y es el seguro (con sal): si el PIN ya está creado y aquí
+          // no está el resumen (ya no se guarda en el aparato), se omite para
+          // no borrar el de la nube. Un resumen antiguo sin sal nunca sube:
+          // se borra y el empleado crea PIN nuevo con invitación (N2).
+          if (emp.pinHash && emp.pinSalt && emp.pinIter) {
+            datosEmp.pinHash = emp.pinHash;
+            datosEmp.pinSalt = emp.pinSalt;
+            datosEmp.pinIter = emp.pinIter;
+            datosEmp.pinVersion = 2;
+          } else if (!pinSeguroCreadoDe(emp)) {
+            datosEmp.pinHash = "";
+            datosEmp.pinSalt = "";
+            datosEmp.pinIter = 0;
+            datosEmp.pinVersion = 2;
+          }
+          if (typeof emp.invHash === "string" && emp.invHash) datosEmp.invHash = emp.invHash;
+          // Sin invHash conocido en este aparato no se escribe el campo:
+          // ponerlo a "" borraría la invitación que hubiera en la nube y el
+          // empleado ya no podría crear su PIN (R1). La invitación la genera
+          // asegurarInvitacionEmpleado al enviarla o al entrar el jefe.
+          return datosEmp;
+        }
+        // Lo único que ve quien abre el enlace sin PIN: nombre y puesto para
+        // elegir quién es, si el PIN está creado y su sal. Nada más.
+        function datosDirectorioDe(emp) {
+          var dir = {
+            nombre: emp.nombre || "",
+            puesto: emp.puesto || "",
+            pinCreado: pinSeguroCreadoDe(emp),
+            pinSalt: pinSeguroCreadoDe(emp) ? (emp.pinSalt || "") : "",
+            pinIter: pinSeguroCreadoDe(emp) ? (emp.pinIter || 0) : 0,
+            requiereInvitacion: !pinSeguroCreadoDe(emp)
+          };
+          // PIN ya creado pero sal no conocida en este aparato: no se
+          // escriben pinSalt/pinIter (merge) para no borrar la sal buena
+          // de la nube, sin la que el empleado no podría entrar.
+          if (dir.pinCreado && !dir.pinSalt) { delete dir.pinSalt; delete dir.pinIter; }
+          return dir;
         }
         /* ---------- Cola de empleados pendientes de subir a la nube ----------
            Si al dar de alta (o al guardar) la empresa aún no está activa en la nube,
@@ -6779,14 +7436,20 @@
         // si hace falta. Devuelve true solo si la nube ha confirmado la escritura.
         function nubeAnadirEmpleado(emp) {
           if (!fbDb || !modoJefeNube || !empresaActual) { marcarEmpPendienteNube(emp.id); return Promise.resolve(false); }
-          return refEmpresa(empresaActual).set({ nombre: ajustes.empresa.nombre || "" }, { merge: true })
-            .then(function () { return refEmpleados(empresaActual).doc(emp.id).set(datosEmpleadoNube(emp)); })
+          var lote = fbDb.batch();
+          lote.set(refEmpresa(empresaActual), { nombre: ajustes.empresa.nombre || "" }, { merge: true });
+          lote.set(refEmpleados(empresaActual).doc(emp.id), datosEmpleadoNube(emp), { merge: true });
+          lote.set(refDirectorio(empresaActual).doc(emp.id), datosDirectorioDe(emp), { merge: true });
+          return lote.commit()
             .then(function () { desmarcarEmpPendienteNube(emp.id); return true; })
             .catch(function () { marcarEmpPendienteNube(emp.id); return false; });
         }
         function nubeGuardarEmpleado(emp) {
           if (!fbDb || !modoJefeNube || !empresaActual) { marcarEmpPendienteNube(emp.id); return; }
-          refEmpleados(empresaActual).doc(emp.id).set(datosEmpleadoNube(emp), { merge: true })
+          var lote = fbDb.batch();
+          lote.set(refEmpleados(empresaActual).doc(emp.id), datosEmpleadoNube(emp), { merge: true });
+          lote.set(refDirectorio(empresaActual).doc(emp.id), datosDirectorioDe(emp), { merge: true });
+          lote.commit()
             .then(function () { desmarcarEmpPendienteNube(emp.id); })
             .catch(function () { marcarEmpPendienteNube(emp.id); });
         }
@@ -6797,6 +7460,8 @@
         function nubeBorrarEmpleado(emp, dias) {
           if (!fbDb || !modoJefeNube || !empresaActual) return;
           refEmpleados(empresaActual).doc(emp.id).delete().catch(function () {});
+          refDirectorio(empresaActual).doc(emp.id).delete().catch(function () {});
+          refIntentosPin(empresaActual).doc(emp.id).delete().catch(function () {});
           (dias || []).forEach(function (fecha) {
             var rid = idRegistroDe(emp.id, fecha);
             refRegistros(empresaActual).doc(rid).delete().catch(function () {});
@@ -7014,6 +7679,7 @@
         // que ya no existe también confirma: el objetivo es que no esté.
         function vaciarBorradosSolicitudes() {
           if (!fbDb || !fbUsuario || !empresaActual) return;
+          if (!modoJefeNube && !fichajeId) return;
           if (typeof navigator !== "undefined" && navigator.onLine === false) return;
           solBorradosPendientes.slice().forEach(function (id) {
             var p1, p2;
@@ -7105,16 +7771,13 @@
         // para que el espejo de fichajes lo ignore). Mismo id en los dos
         // caminos: escribir dos veces no duplica nada.
         function escribirSolicitudNube(sol) {
+          // Solo por su colección: el respaldo dentro de «records» se quitó
+          // con las reglas nuevas (un empleado solo escribe lo suyo y el jefe
+          // lee la colección de solicitudes directamente).
           var doc = docSolicitudDe(sol);
           return refSolicitudes(empresaActual).doc(sol.id).set(doc, { merge: true })
             .then(function () { return true; })
-            .catch(function (e1) {
-              var docRespaldo = { esSolicitud: true, solId: sol.id, actualizado: Date.now() };
-              for (var k in doc) docRespaldo[k] = doc[k];
-              return refRegistros(empresaActual).doc("sol_" + sol.id).set(docRespaldo, { merge: true })
-                .then(function () { solEnRespaldo[sol.id] = true; return true; })
-                .catch(function () { solErroresEnvio[sol.id] = mensajeErrorSolicitud(e1); return false; });
-            });
+            .catch(function (e1) { solErroresEnvio[sol.id] = mensajeErrorSolicitud(e1); return false; });
         }
         // Espera a que este aparato tenga sesión y empresa activa en la nube.
         function esperarEmpresaActiva(ms) {
@@ -7197,6 +7860,7 @@
         }
         function vaciarColaSolicitudes() {
           if (!fbDb || !fbUsuario || !empresaActual) return;
+          if (!modoJefeNube && !fichajeId) return;
           if (typeof navigator !== "undefined" && navigator.onLine === false) return;
           vaciarBorradosSolicitudes();
           var clavesEnviadas = {};
@@ -7348,6 +8012,9 @@
 
         /* ---------- Espejos locales: lo que llega de la nube manda ---------- */
         function aplicarEmpleadosNube(snap) {
+          // Solo el jefe recibe la lista completa (las reglas lo impiden a los demás).
+          var tokensLocales = {};
+          (ajustes.empleados || []).forEach(function (e) { if (e && e.invToken) tokensLocales[e.id] = e.invToken; });
           var lista = [];
           snap.forEach(function (d) {
             var e = d.data() || {};
@@ -7358,7 +8025,14 @@
               correo: e.correo || "",
               pin: "",
               pinHash: e.pinHash || "",
-              pinCreado: !!e.pinCreado,
+              pinSalt: e.pinSalt || "",
+              pinIter: e.pinIter || 0,
+              pinVersion: e.pinVersion || 1,
+              // PIN antiguo en la nube = sin PIN (N2): falta invitación.
+              pinCreado: !!e.pinCreado && !!(e.pinSalt && e.pinIter),
+              invHash: e.invHash || "",
+              invToken: tokensLocales[d.id] || "",
+              requiereInvitacion: !(!!e.pinCreado && !!(e.pinSalt && e.pinIter)),
               horasContrato: (typeof e.horasContrato === "number" ? e.horasContrato : 8),
               horario: e.horario || {},
               rotacion: e.rotacion || null,
@@ -7371,6 +8045,61 @@
           if (empleadoActual && !empleadoPorId(empleadoActual)) { empleadoActual = null; fichajeId = null; }
           guardarAjustes();
           pintar();
+        }
+        // Directorio mínimo para elegir nombre sin PIN (empleado).
+        function aplicarDirectorioNube(snap) {
+          var previos = {};
+          (ajustes.empleados || []).forEach(function (e) { if (e && e.id) previos[e.id] = e; });
+          var lista = [];
+          snap.forEach(function (d) {
+            var e = d.data() || {};
+            var previo = previos[d.id] || {};
+            var esPropio = fichajeId === d.id;
+            lista.push({
+              id: d.id,
+              nombre: e.nombre || "",
+              puesto: e.puesto || "",
+              correo: esPropio ? (previo.correo || "") : "",
+              pin: "",
+              pinHash: "",
+              pinSalt: e.pinSalt || "",
+              pinIter: e.pinIter || 0,
+              pinVersion: e.pinSalt ? 2 : 1,
+              pinCreado: !!e.pinCreado && !!(e.pinSalt && e.pinIter),
+              requiereInvitacion: !(!!e.pinCreado && !!(e.pinSalt && e.pinIter)),
+              horasContrato: esPropio && typeof previo.horasContrato === "number" ? previo.horasContrato : 8,
+              horario: esPropio ? (previo.horario || {}) : {},
+              rotacion: esPropio ? (previo.rotacion || null) : null,
+              turnosPropios: esPropio ? (previo.turnosPropios || null) : null,
+              diasVacaciones: esPropio && typeof previo.diasVacaciones === "number" ? previo.diasVacaciones : null
+            });
+          });
+          lista.sort(function (a, b) { return a.nombre < b.nombre ? -1 : (a.nombre > b.nombre ? 1 : 0); });
+          ajustes.empleados = lista;
+          if (empleadoActual && !empleadoPorId(empleadoActual) && !invitacionPendiente) {
+            empleadoActual = null;
+            if (fichajeId) { fichajeId = null; soltarSubsPropias(); }
+          }
+          guardarAjustes();
+          pintar();
+        }
+        // Datos completos del propio empleado, ya vinculado con su PIN.
+        function aplicarDatosEmpleadoPropio(emp, d) {
+          if (!emp || !d) return;
+          emp.nombre = d.nombre || emp.nombre;
+          emp.puesto = d.puesto || "";
+          emp.correo = d.correo || "";
+          emp.pinSalt = d.pinSalt || emp.pinSalt || "";
+          emp.pinIter = d.pinIter || emp.pinIter || 0;
+          emp.pinVersion = d.pinVersion || emp.pinVersion || 2;
+          emp.pinCreado = !!d.pinCreado;
+          emp.requiereInvitacion = false;
+          emp.horasContrato = typeof d.horasContrato === "number" ? d.horasContrato : emp.horasContrato;
+          emp.horario = d.horario || {};
+          emp.rotacion = d.rotacion || null;
+          emp.turnosPropios = d.turnosPropios || null;
+          emp.diasVacaciones = typeof d.diasVacaciones === "number" ? d.diasVacaciones : null;
+          guardarAjustes();
         }
         function aplicarRegistrosNube(snap) {
           var nuevo = {};
@@ -7422,6 +8151,7 @@
           var colaCambiada = false;
           colaNube = colaNube.filter(function (item) {
             if (item.empresa !== empresaActual) return true;
+            if (!modoJefeNube && item.empId !== fichajeId) return true; // cola ajena: ni se aplica ni se sube
             var info = nubePorRegistro[item.recordId];
             if (!info) {
               if (!nuevo[item.empId]) nuevo[item.empId] = {};
@@ -7467,6 +8197,7 @@
           // acabe teniendo el día completo.
           var reenviar = [];
           Object.keys(datos).forEach(function (empId) {
+            if (!modoJefeNube && empId !== fichajeId) return; // solo se rescata lo propio
             var porDiaLocal = datos[empId] || {};
             Object.keys(porDiaLocal).forEach(function (fecha) {
               var locales = porDiaLocal[fecha] || [];
@@ -7629,9 +8360,30 @@
         }
 
         /* ---------- Suscripciones en vivo según el modo ---------- */
+        function soltarSubsPropias() {
+          nubeSubsPropias.forEach(function (u) { try { u(); } catch (e) {} });
+          nubeSubsPropias = [];
+        }
+        function suscribirPropias(empId) {
+          soltarSubsPropias();
+          if (!fbDb || !empresaActual || !empId) return;
+          // Solo lo suyo: las reglas rechazarían cualquier consulta más amplia.
+          solFotoRespaldo = true; // el empleado ya no usa la vía de respaldo
+          solIdsRespaldoFoto = {};
+          nubeSubsPropias.push(refRegistros(empresaActual).where("empleadoId", "==", empId)
+            .onSnapshot(aplicarRegistrosNube, function () {}));
+          nubeSubsPropias.push(refSolicitudes(empresaActual).where("empleadoId", "==", empId)
+            .onSnapshot(aplicarSolicitudesNube, function () {}));
+          nubeSubsPropias.push(refEmpleados(empresaActual).doc(empId).onSnapshot(function (doc) {
+            if (!doc.exists) return;
+            var emp = empleadoPorId(empId);
+            if (emp) { aplicarDatosEmpleadoPropio(emp, doc.data() || {}); pintar(); }
+          }, function () {}));
+        }
         function soltarSubsNube() {
           nubeSubs.forEach(function (u) { try { u(); } catch (e) {} });
           nubeSubs = [];
+          soltarSubsPropias();
           // Las fotos de la nueva suscripción aún no han llegado: hasta que
           // lleguen las dos, la depuración no retira nada por ausencia y la
           // cola no reescribe solicitudes que la empresa ya tenía.
@@ -7679,27 +8431,10 @@
         }
         function suscribirEmpleado(empresaId) {
           soltarSubsNube();
-          nubeSubs.push(refEmpleados(empresaId).onSnapshot(aplicarEmpleadosNube, function () {}));
-          // Los registros también: sin esta suscripción el aparato del empleado solo
-          // veía los fichajes guardados en su propio almacenamiento local. En un
-          // aparato nuevo (o tras reinstalar) la entrada ya estaba en Firestore,
-          // pero nunca llegaba a la pantalla: salía «Fuera» y sin la entrada de hoy.
-          // Con la suscripción, aplicarRegistrosNube reconstruye el estado desde la
-          // nube y el empleado ve «Dentro» en cualquier aparato.
-          nubeSubs.push(refRegistros(empresaId).onSnapshot(aplicarRegistrosNube, function () {}));
-          // Las solicitudes también en vivo: el empleado ve en su pantalla la
-          // respuesta del jefe (aprobada o rechazada, con su nota) en cuanto
-          // el jefe la pulsa en su Administración.
-          nubeSubs.push(refSolicitudes(empresaId).onSnapshot(aplicarSolicitudesNube, function () {}));
-          // Y las que viajen de respaldo dentro de «records», por la misma vía.
-          nubeSubs.push(refRegistros(empresaId).onSnapshot(aplicarSolicitudesRespaldo, function () {}));
-          // El documento de la empresa también: trae su nombre y los ajustes
-          // de empresa del jefe (cierre automático, medios días y reglas de
-          // vacaciones), para que
-          // este aparato los aplique igual que el del jefe. Sin esta
-          // suscripción, activar el cierre en el aparato del jefe no
-          // encendía nada en el aparato del empleado, que es donde la
-          // comprobación de cada segundo tiene que cerrar su jornada.
+          // Sin PIN solo el directorio mínimo y los ajustes de empresa. Los
+          // fichajes y las vacaciones llegan tras verificar el PIN
+          // (suscribirPropias), y solo los de ese empleado.
+          nubeSubs.push(refDirectorio(empresaId).onSnapshot(aplicarDirectorioNube, function () {}));
           nubeSubs.push(refEmpresa(empresaId).onSnapshot(function (doc) {
             if (!doc.exists) return;
             var d = doc.data() || {};
@@ -7713,36 +8448,134 @@
             if (aplicarAjustesEmpresaNube(d)) cambio = true;
             if (cambio) pintar();
           }, function () {}));
-          (ajustes.solicitudes || []).forEach(function (s) { if (s && s.id) encolarSolicitud(s); });
-          vaciarColaNube();
-          vaciarColaSolicitudes();
+          if (fichajeId) suscribirPropias(fichajeId);
         }
-        /* Datos de un empleado local para subirlo a la nube: el PIN en claro solo se
-           usa para calcular su resumen SHA-256; a la nube nunca sube el PIN. */
-        function datosEmpleadoParaSubir(emp) {
-          var datosEmp = datosEmpleadoNube(emp);
-          if (emp.pinHash) return Promise.resolve(datosEmp);
-          if (!pinCreadoDe(emp)) { datosEmp.pinHash = ""; datosEmp.pinCreado = false; return Promise.resolve(datosEmp); }
-          return sha256Hex(emp.pin || "").then(function (h) {
-            datosEmp.pinHash = h;
-            datosEmp.pinCreado = true;
-            return datosEmp;
+        /* Datos de un empleado local para subirlo a la nube: el PIN nunca sube
+           en claro; si solo está en claro en este aparato, sube su resumen
+           lento con sal. Sin PIN creado, se genera el código de invitación
+           personal (en la nube solo su resumen SHA-256; el código queda en
+           este aparato del jefe para mandarlo por correo). */
+        function asegurarInvitacionEmpleado(emp) {
+          if (pinSeguroCreadoDe(emp)) return Promise.resolve(false);
+          if (emp.invToken && emp.invHash) return Promise.resolve(false);
+          // Si ya hay código en este aparato se conserva y solo se calcula
+          // su resumen: generar otro aquí invalidaría el enlace que se esté
+          // enviando en ese mismo momento.
+          if (!emp.invToken) emp.invToken = aleatorioHex(24);
+          return sha256Hex(emp.invToken).then(function (h) {
+            emp.invHash = h;
+            emp.requiereInvitacion = true;
+            guardarAjustes();
+            return true;
           });
         }
-        /* Reconciliación al entrar el jefe: todo empleado de este aparato que aún no
-           esté en la nube se sube (los creados antes de la nube y los que quedaron
-           en la cola de pendientes). Los que ya están en la nube no se tocan, para
-           no pisar lo que el empleado haya hecho desde su móvil (su PIN, p. ej.).
-           También crea el documento de la empresa si aún no existe. */
+        function datosEmpleadoParaSubir(emp) {
+          return asegurarInvitacionEmpleado(emp).then(function () {
+            var datosEmp = datosEmpleadoNube(emp);
+            if (emp.pinHash || !pinCreadoDe(emp)) return datosEmp;
+            if (!emp.pin) return datosEmp; // PIN creado en la nube: no se toca
+            return crearHashPin(emp.pin).then(function (h) {
+              emp.pinHash = h.hash; emp.pinSalt = h.sal; emp.pinIter = h.iter; emp.pinVersion = 2;
+              emp.pin = "";
+              guardarAjustes();
+              return datosEmpleadoNube(emp);
+            });
+          });
+        }
+        /* Reconciliación al entrar el jefe (también es la migración de
+           seguridad del 16-12-2026): sube los empleados que falten, crea el
+           directorio mínimo de todos y genera invitación personal a quien aún
+           no haya creado su PIN. Los PIN seguros ya creados no se tocan; los
+           PIN antiguos (resumen sin sal expuesto, N2) se anulan aquí: se
+           borra su resumen de la nube, se cortan las vinculaciones y el
+           empleado crea un PIN nuevo desde su invitación personal. */
         function reconciliarEmpleadosNube(uid) {
           return refEmpleados(uid).get().then(function (snap) {
             var enNube = {};
-            snap.forEach(function (d) { enNube[d.id] = true; });
+            snap.forEach(function (d) { enNube[d.id] = d.data() || {}; });
             var subidas = [refEmpresa(uid).set({ nombre: ajustes.empresa.nombre || "" }, { merge: true }).catch(function () {})];
+            Object.keys(enNube).forEach(function (empId) {
+              var e = enNube[empId];
+              var empLocal = empleadoPorId(empId);
+              // Sin PIN en la nube hace falta invitación sí o sí (R1): si no
+              // hay invHash (o pinCreado ni siquiera está puesto), se genera
+              // aquí al entrar el jefe, también para el empleado que está en
+              // la nube pero no en este aparato. Sin esto quedaría bloqueado
+              // sin poder crear su PIN y nadie podría creárselo por él.
+              var pinAntiguo = !!e.pinCreado && !(e.pinVersion === 2 && e.pinSalt && e.pinIter);
+              var faltaInvitacion = pinAntiguo
+                || (!e.pinCreado && (!e.invHash || e.pinCreado !== false));
+              if (faltaInvitacion && !empLocal) {
+                empLocal = {
+                  id: empId, nombre: e.nombre || "", puesto: e.puesto || "",
+                  correo: e.correo || "", pin: "", pinHash: e.pinHash || "",
+                  pinSalt: e.pinSalt || "", pinIter: e.pinIter || 0,
+                  pinVersion: e.pinVersion || 1, pinCreado: false,
+                  invHash: e.invHash || "", invToken: "", requiereInvitacion: true,
+                  horasContrato: (typeof e.horasContrato === "number" ? e.horasContrato : 8),
+                  horario: e.horario || {}, rotacion: e.rotacion || null,
+                  turnosPropios: e.turnosPropios || null,
+                  diasVacaciones: (typeof e.diasVacaciones === "number" ? e.diasVacaciones : null)
+                };
+                ajustes.empleados.push(empLocal);
+              }
+              var dir = pinAntiguo
+                ? { nombre: e.nombre || "", puesto: e.puesto || "",
+                    pinCreado: false, pinSalt: "", pinIter: 0, requiereInvitacion: true }
+                : { nombre: e.nombre || "", puesto: e.puesto || "",
+                    pinCreado: !!e.pinCreado, pinSalt: e.pinSalt || "", pinIter: e.pinIter || 0,
+                    requiereInvitacion: !e.pinCreado };
+              // Campos extra antiguos en el documento del empleado: las
+              // reglas validan el documento entero y los rechazarían en
+              // cada escritura del jefe. Se borran aquí, al entrar el jefe.
+              var CAMPOS_EMPLEADO = ["nombre", "puesto", "correo", "horasContrato", "horario",
+                "rotacion", "turnosPropios", "diasVacaciones", "pinHash", "pinSalt", "pinIter",
+                "pinVersion", "pinCreado", "invHash", "authUids", "pinPrueba", "pinPruebaInv"];
+              var borrarExtra = {};
+              Object.keys(e).forEach(function (k) {
+                if (CAMPOS_EMPLEADO.indexOf(k) < 0) borrarExtra[k] = firebase.firestore.FieldValue.delete();
+              });
+              var hayExtra = Object.keys(borrarExtra).length > 0;
+              if (faltaInvitacion && empLocal) {
+                // Manda la nube: si allí no hay PIN, en este aparato tampoco,
+                // aunque aquí constara creado (si no, no se generaría la
+                // invitación y el empleado quedaría bloqueado, R1).
+                empLocal.pinCreado = false;
+                if (pinAntiguo) {
+                  // Invitación nueva de verdad: ningún código anterior vale.
+                  empLocal.pin = ""; empLocal.pinHash = ""; empLocal.pinSalt = "";
+                  empLocal.pinIter = 0; empLocal.pinVersion = 2;
+                  empLocal.invToken = aleatorioHex(24); empLocal.invHash = "";
+                }
+                subidas.push(asegurarInvitacionEmpleado(empLocal).then(function () {
+                  dir.requiereInvitacion = true;
+                  var lote = fbDb.batch();
+                  var camposEmp = pinAntiguo
+                    ? { invHash: empLocal.invHash, pinCreado: false,
+                        pinHash: "", pinSalt: "", pinIter: 0, pinVersion: 2, authUids: {} }
+                    : { invHash: empLocal.invHash, pinCreado: false };
+                  Object.keys(borrarExtra).forEach(function (k) { camposEmp[k] = borrarExtra[k]; });
+                  lote.update(refEmpleados(uid).doc(empId), camposEmp);
+                  // Sin merge: directorio reescrito entero desde el empleado
+                  // de la nube; si estaba mal o envenenado, queda arreglado.
+                  lote.set(refDirectorio(uid).doc(empId), dir);
+                  return lote.commit();
+                }).catch(function () {}));
+              } else {
+                if (hayExtra) {
+                  subidas.push(refEmpleados(uid).doc(empId).update(borrarExtra).catch(function () {}));
+                }
+                subidas.push(refDirectorio(uid).doc(empId).set(dir).catch(function () {}));
+              }
+              desmarcarEmpPendienteNube(empId);
+            });
             ajustes.empleados.forEach(function (emp) {
-              if (enNube[emp.id]) { desmarcarEmpPendienteNube(emp.id); return; }
+              if (enNube[emp.id]) return;
               subidas.push(datosEmpleadoParaSubir(emp).then(function (datosEmp) {
-                return refEmpleados(uid).doc(emp.id).set(datosEmp);
+                var lote = fbDb.batch();
+                lote.set(refEmpleados(uid).doc(emp.id), datosEmp, { merge: true });
+                lote.set(refDirectorio(uid).doc(emp.id), datosDirectorioDe(emp), { merge: true });
+                return lote.commit();
               }).then(function () { desmarcarEmpPendienteNube(emp.id); }, function () { marcarEmpPendienteNube(emp.id); }));
             });
             return Promise.all(subidas);
@@ -7750,7 +8583,7 @@
         }
         /* Primera entrada del jefe: si la empresa de la nube está vacía y este aparato ya
            tiene empleados y fichajes locales, se suben una sola vez para no perder nada.
-           Los PIN locales se suben solo como resumen SHA-256. En entradas siguientes
+           Los PIN locales se suben solo como resumen lento con sal. En entradas siguientes
            basta la reconciliación de empleados que falten en la nube. */
         function migrarLocalANube(uid) {
           if (ajustes.nubeMigrado) {
@@ -7855,7 +8688,8 @@
         }
         // Sube un empleado a la nube dejando la sesión del jefe activa primero.
         function subirEmpleadoNube(emp) {
-          return asegurarTokenGoogle(true).then(function () { return asegurarSesionNubeJefe(); })
+          return asegurarInvitacionEmpleado(emp).then(function () { return asegurarTokenGoogle(true); })
+            .then(function () { return asegurarSesionNubeJefe(); })
             .then(function (ok) {
               if (!ok || !empresaActual) { marcarEmpPendienteNube(emp.id); return false; }
               return nubeAnadirEmpleado(emp);
@@ -7908,6 +8742,18 @@
           });
         }
 
+        (function novedadesSeguridad() {
+          var CLAVE_NOVEDADES = "control-horario-novedades-seg-2026-12-16";
+          var visto = "";
+          try { visto = localStorage.getItem(CLAVE_NOVEDADES) || ""; } catch (eNov) {}
+          var bloque = document.getElementById("novedades-seguridad");
+          if (bloque && !visto) bloque.hidden = false;
+          var btn = document.getElementById("btn-novedades-ok");
+          if (btn) btn.addEventListener("click", function () {
+            try { localStorage.setItem(CLAVE_NOVEDADES, "1"); } catch (eNov2) {}
+            if (bloque) bloque.hidden = true;
+          });
+        })();
         pintar();
         iniciarGoogle();
         iniciarNube();

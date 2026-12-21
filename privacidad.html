@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Política de Privacidad — Control horario</title>
+<meta name="referrer" content="no-referrer">
+<title>Política de Privacidad — Fichar Horario</title>
 <style>
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:640px;margin:0 auto;padding:24px 16px;color:#141414;line-height:1.6}
 h1{font-size:24px}h2{font-size:18px;margin-top:28px}
@@ -11,36 +12,39 @@ a{color:#007CF7}
 </style>
 </head>
 <body>
-<h1>Política de Privacidad — Control horario</h1>
-<p>Última actualización: 2 de diciembre de 2026.</p>
-<p>Control horario es una aplicación sencilla para que las pequeñas empresas registren la entrada y la salida de sus empleados, con sus pausas y sus horas, y descarguen el informe mensual para Inspección de Trabajo.</p>
+<h1>Política de Privacidad — Fichar Horario</h1>
+<p>Última actualización: 21 de diciembre de 2026.</p>
+<p>Fichar Horario es una aplicación de Ámbito Web para que las pequeñas empresas registren la entrada y la salida de sus empleados, con sus pausas y sus horas, las solicitudes de vacaciones y el informe para Inspección de Trabajo.</p>
 
-<h2>Qué datos recoge la app</h2>
+<h2>Qué datos guarda la app</h2>
 <ul>
-<li><strong>Empleados que el jefe añade:</strong> nombre, cargo y correo, que el jefe confirma antes de guardar. Nada se guarda sin su confirmación.</li>
-<li><strong>Registros de fichaje:</strong> fecha, hora de entrada, pausas, hora de salida y horas trabajadas de cada empleado, además de su horario y sus horas de contrato al día si el jefe los pone.</li>
-<li><strong>Empresa:</strong> nombre y logo de la empresa, si el jefe los sube. Salen en la portada de la app.</li>
-<li><strong>Cuenta de Google (solo si el jefe se conecta):</strong> solo se usa para guardar los registros en su propio Google Drive, con permiso para guardar solo los archivos que crea esta app. No se accede a otros archivos de su Drive.</li>
+<li><strong>Empleados que añade el jefe:</strong> nombre, puesto, correo, horario y horas de contrato al día.</li>
+<li><strong>Fichajes:</strong> fecha, hora de entrada, pausas, hora de salida y horas trabajadas de cada empleado.</li>
+<li><strong>Vacaciones:</strong> las solicitudes que hace cada empleado, con su comentario si lo escribe, y la respuesta del jefe.</li>
+<li><strong>Empresa:</strong> nombre de la empresa y sus ajustes (por ejemplo, días de vacaciones o cierre automático). El logo de la empresa se guarda solo en el aparato del jefe.</li>
+<li><strong>PIN de cada empleado:</strong> el PIN lo crea el propio empleado y el jefe nunca lo ve. En la nube no se guarda el PIN, solo un resumen cifrado lento con sal, que sirve para comprobarlo sin enseñarlo. El PIN de administración se guarda solo en el aparato del jefe, también como resumen cifrado.</li>
 </ul>
-<p>Los PIN no salen del aparato: el PIN de cada empleado lo crea el propio empleado y el jefe nunca lo ve; la copia de seguridad de Drive solo marca si el empleado ya creó su PIN, nunca el PIN. El PIN de Administración tampoco sale del aparato.</p>
-<p>El QR del local es un código fijo de la app y no lleva datos personales. El escaneo con la cámara se hace en el propio aparato.</p>
 
-<h2>Dónde se guardan tus datos</h2>
-<p>Por defecto, tus datos se guardan en tu dispositivo. Solo si el jefe se conecta con Google, la app crea en su Google Drive una carpeta llamada exactamente «Control horario» y guarda allí la hoja «Control horario - Registros» y una copia de seguridad de los datos. La app no tiene servidor propio y no guarda tus registros en ningún servidor nuestro.</p>
+<h2>Dónde viven los datos</h2>
+<p>Los datos de cada empresa viven en la nube de Google (Firebase Firestore), en un espacio separado para cada empresa, para que el jefe vea los fichajes en vivo y cada empleado fiche desde su móvil. Sin escribir su PIN, un empleado solo puede ver la lista de nombres y puestos de su empresa, que hace falta para elegir quién es; sus fichajes y vacaciones solo los ve él tras escribir su PIN, y el jefe ve los de toda su empresa.</p>
+<p>El enlace y el QR del local llevan el identificador de la empresa, sin datos personales. Crear el PIN exige además el enlace personal de invitación que el jefe envía por correo a cada empleado.</p>
+<p>Si el jefe se conecta con Google, la app guarda además una copia de archivo en su propio Google Drive (carpeta y hoja de cálculo de registros), con permiso solo para los archivos que crea esta app. También puede enviar las invitaciones a los empleados desde el Gmail del jefe; ese permiso es solo para enviar esos correos, la app no lee su correo.</p>
+<p>En cada aparato se guardan en el navegador los datos necesarios para funcionar (por ejemplo, la empresa recordada y los fichajes pendientes de subir si no hay conexión).</p>
 
 <h2>Qué no hacemos</h2>
 <ul>
-<li>No vendemos tus datos ni los compartimos con terceros.</li>
+<li>No vendemos tus datos ni los compartimos con terceros con fines comerciales.</li>
 <li>No hay anuncios ni seguimiento con fines publicitarios.</li>
-<li>No leemos tus correos, tus contactos ni otros archivos de tu Drive.</li>
+<li>No leemos correos, contactos ni otros archivos de Drive.</li>
+<li>Los datos no se usan para entrenar inteligencia artificial; la app no usa IA para fichar ni para contar horas.</li>
 </ul>
 
-<h2>Control del usuario</h2>
-<p>Puedes borrar empleados y registros desde la propia app, y desconectar Google en cualquier momento con el botón «Desconectar» de la sección Google Drive de Administración, que cierra tu sesión en Google en este navegador y revoca el permiso en Google si es posible. Si pierdes el dispositivo y no estabas conectado a Google Drive, los datos guardados solo en ese dispositivo se pierden.</p>
+<h2>Cuánto tiempo y cómo borrar</h2>
+<p>El registro de jornada debe conservarse cuatro años según la ley; de esa conservación responde cada empresa. El jefe puede borrar empleados y registros desde la propia app, resetear el PIN de un empleado (lo que anula el anterior y exige invitación nueva) y desconectar Google en cualquier momento desde Administración. Para borrar por completo los datos de una empresa de la nube, escribe al correo de contacto.</p>
 
 <h2>Contacto</h2>
-<p>Para preguntas sobre esta política, contacta con el editor de la app en ofertakasnet@gmail.com, el correo de asistencia registrado en la pantalla de consentimiento de Google de la app.</p>
+<p>Para preguntas sobre esta política: Ámbito Web, <a href="mailto:info@ambitoweb.es">info@ambitoweb.es</a>.</p>
 
-<p><a href="https://elatajoia.github.io/control-horario/">Volver a Control horario</a></p>
+<p><a href="https://ficharhorario.app.ambitoweb.es/">Volver a Fichar Horario</a></p>
 </body>
 </html>
