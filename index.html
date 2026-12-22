@@ -1015,7 +1015,7 @@
     <main class="wrap">
       <div class="aviso-pin" id="novedades-seguridad" hidden>
         <strong>Novedades de seguridad</strong>
-        <p>En Empleados, cada empleado va plegado: toca su flecha y dentro están Datos e invitación, Horario y Horario día a día, también plegados. Añadir un empleado nuevo también va en su propio desplegable. El teclado del PIN ya no se mueve al teclear y al meter tu PIN te lleva sola al botón de entrar. Crear el PIN exige la invitación personal por correo y el PIN de administración ya no puede ser 0000.</p>
+        <p>Otra empresa ya puede registrarse con su propio correo: en la pantalla del PIN y en Administración → Google Drive está «Registrar otra empresa», y Google deja elegir la cuenta. Al entrar una empresa distinta, este aparato empieza limpio para ella, sin mezclar empleados ni fichajes de la anterior. Cada empresa sigue con su cuenta, sus empleados y su QR.</p>
         <button type="button" class="btn-guardar" id="btn-novedades-ok">Entendido</button>
       </div>
       <div class="empresa-portada" id="empresa-portada" hidden>
@@ -1345,6 +1345,7 @@
           <div class="pin-cuenta" id="pin-cuenta" hidden>
             <p>Cuenta de Google conectada en este aparato:</p>
             <p><strong id="pin-cuenta-email"></strong></p>
+            <button type="button" class="btn-volver-fichar" id="btn-pin-otra-empresa">Registrar otra empresa</button>
             <button type="button" class="btn-volver-fichar" id="btn-pin-desconectar">Desconectar mi cuenta</button>
           </div>
         </div>
@@ -1355,9 +1356,9 @@
         <h2 class="paso">Administración: entra con Google</h2>
         <div class="tarjeta google-tarjeta">
           <p class="pin-texto">Primero entra con tu cuenta de Google</p>
-          <p class="pin-ayuda">Es la cuenta del jefe o la de la empresa. Solo se pide la primera vez en este aparato: después la rueda dentada irá directa al PIN, sin volver a pedirte Google. Los empleados no necesitan Google: fichan con su nombre y su PIN.</p>
+          <p class="pin-ayuda">Es la cuenta del jefe. Solo se pide la primera vez en este aparato. Los empleados fichan con su nombre y su PIN.</p>
           <p class="google-mensaje" id="google-puerta-mensaje" role="status"></p>
-          <button type="button" class="fichar entrar" id="btn-google-puerta">Entrar con Google<small>Con tu cuenta de Google, la del jefe o la de la empresa</small></button>
+          <button type="button" class="fichar entrar" id="btn-google-puerta">Entrar con Google<small>Elige tu cuenta: cada empresa, la suya</small></button>
           <p class="pin-error" id="google-puerta-error" role="alert"></p>
           <button type="button" class="btn-volver-fichar" id="btn-google-puerta-volver">Volver a Fichar</button>
         </div>
@@ -1664,6 +1665,7 @@
             <p>En tu Drive se guardan la hoja de registros y la copia de seguridad.</p>
             <p><strong>Guardar ahora en Drive</strong> lo sube al momento.</p>
             <p><strong>Desconectar</strong> quita tu cuenta de este aparato.</p>
+            <p><strong>Registrar otra empresa</strong> entra con otro correo y empieza su empresa limpia en este aparato, sin mezclar datos.</p>
           </div>
           <div id="google-conectado" hidden>
             <p class="reg-info">Cuenta del jefe en este aparato: <strong id="google-email"></strong></p>
@@ -1672,6 +1674,7 @@
               <button type="button" class="fichar entrar" id="btn-google-reconectar" hidden>Reconectar con Google</button>
               <button type="button" class="fichar entrar" id="btn-google-guardar">Guardar ahora en Drive</button>
             </div>
+            <button type="button" class="btn-volver-fichar" id="btn-google-otra-empresa" style="margin:14px 0 0;">Registrar otra empresa</button>
             <button type="button" class="btn-borrar-emp" id="btn-google-salir" style="margin:14px 0 0;">Desconectar</button>
           </div>
           <p class="form-ok" id="google-ok" role="status"></p>
@@ -5081,7 +5084,7 @@
           var errEl = document.getElementById("google-puerta-error");
           errEl.textContent = "";
           errEl.className = "pin-error";
-          asegurarTokenGoogle(false).then(function () {
+          asegurarTokenGoogle(false, true).then(function () {
             return trasEntrarGoogle();
           }).then(function () {
             mostrarVista("admin");
@@ -5645,6 +5648,70 @@
           if (hayCuenta) document.getElementById("pin-cuenta-email").textContent = email;
         }
 
+        // Empresa dueña de los datos locales de este aparato. Se recuerda
+        // aparte del correo conectado: desconectar no debe hacer que la
+        // siguiente empresa herede empleados y fichajes de la anterior.
+        function empresaDuenaLocal() {
+          return {
+            uid: (ajustes.empresaUid || empresaRecordada || ""),
+            email: String(ajustes.empresaDuenoEmail || (ajustes.google && ajustes.google.email) || "").toLowerCase()
+          };
+        }
+        // Empieza limpio en este aparato para una empresa distinta. No toca
+        // la nube de la empresa anterior: solo suelta su copia local, sus
+        // colas, su Drive y su PIN de administración. Se conservan el
+        // aspecto y el puesto fijo, que son del aparato, no de la empresa.
+        function reiniciarEmpresaLocal(nuevoUid, nuevoEmail) {
+          datos = {};
+          guardarFichajes();
+          ajustes.empleados = [];
+          ajustes.solicitudes = [];
+          ajustes.empresa = { nombre: "", logo: "" };
+          ajustes.google.carpetaId = "";
+          ajustes.google.hojaId = "";
+          ajustes.google.jsonId = "";
+          ajustes.google.ultimoGuardado = "";
+          ajustes.google.archivados = {};
+          ajustes.nubeMigrado = false;
+          ajustes.ajustesEmpresaPendientes = false;
+          ajustes.vistaJornada = "total";
+          ajustes.puntos = { activo: false, puntosPorDia: 10, metaMensual: 200, recompensa: "",
+            negActivo: false, negVisibleEmpleado: false, negTarde: 5, negIncompleta: 5,
+            negSinFichar: 10, extraNombre: "", extraImporte: 0, extraEurosPorPunto: 1 };
+          ajustes.cierreAuto = { activo: false };
+          ajustes.vacaciones = { mediosDias: false, conteo: "naturales", diasAnio: 30, modoCoger: "sueltos" };
+          ajustes.turnos = { manana: { e: "08:00", s: "15:00" }, tarde: { e: "15:00", s: "22:00" },
+            partido: { e1: "09:00", s1: "14:00", e2: "16:00", s2: "19:00" } };
+          delete ajustes.pin;
+          delete ajustes.pinHashAdmin;
+          delete ajustes.pinSalAdmin;
+          delete ajustes.pinIterAdmin;
+          ajustes.pinPendienteCambio = true;
+          if (nuevoUid) ajustes.empresaUid = nuevoUid;
+          if (nuevoEmail) ajustes.empresaDuenoEmail = String(nuevoEmail).toLowerCase();
+          empleadoActual = null;
+          fichajeId = null;
+          mensaje = "";
+          desbloqueado = false;
+          adminOlvidar();
+          olvidarInvitacion();
+          try {
+            colaNube = colaNube.filter(function (x) { return x && nuevoUid && x.empresa === nuevoUid; });
+            guardarColaNube();
+            colaSolNube = colaSolNube.filter(function (x) { return x && nuevoUid && x.empresa === nuevoUid; });
+            guardarColaSolNube();
+            colaEmpNube = [];
+            guardarColaEmpNube();
+            solEliminadas = {};
+            guardarSolEliminadas();
+            solBorradosPendientes = [];
+            guardarSolBorrados();
+            solEnNubeConocidas = [];
+            guardarSolConocidas();
+          } catch (eColas) {}
+          guardarAjustes();
+          pintar();
+        }
         function desconectarCuentaGoogle() {
           if (googleToken && window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.revoke) {
             try { google.accounts.oauth2.revoke(googleToken, function () {}); } catch (e) {}
@@ -5656,6 +5723,7 @@
           // la rueda dentada se le pedirá entrar con Google otra vez, antes del PIN.
           // Y se olvida también la marca de PIN recordado de este aparato.
           adminOlvidar();
+          if (ajustes.google.email) ajustes.empresaDuenoEmail = String(ajustes.google.email).toLowerCase();
           ajustes.google.email = "";
           guardarAjustes();
           googleOkTexto = "";
@@ -5663,7 +5731,17 @@
           pintarGoogle();
         }
 
-        function pedirTokenGoogle(silencioso) {
+        // Registrar otra empresa en este aparato: suelta la cuenta actual y
+        // va a la puerta de Google dejando elegir cuenta. Los datos locales
+        // de la empresa anterior se sueltan al entrar la nueva (ver
+        // reiniciarEmpresaLocal), nunca se suben a su nube ni a su Drive.
+        function registrarOtraEmpresa() {
+          desconectarCuentaGoogle();
+          desbloqueado = false;
+          pinTecleado = "";
+          mostrarPuertaGoogle("Elige la cuenta de la empresa nueva.");
+        }
+        function pedirTokenGoogle(silencioso, elegirCuenta) {
           return new Promise(function (resolve, reject) {
             if (!window.google || !google.accounts || !google.accounts.oauth2) { reject(new Error("sin-gis")); return; }
             if (!googleTokenClient) {
@@ -5705,8 +5783,15 @@
               // el error_callback y en pantalla no sale nada.
               var opcionesToken = {};
               var correoRegistrado = (ajustes.google && ajustes.google.email) || "";
-              if (correoRegistrado) opcionesToken.hint = correoRegistrado;
-              if (silencioso) opcionesToken.prompt = "";
+              if (elegirCuenta) {
+                // Registrar otra empresa: Google enseña su selector y no se
+                // le sugiere la cuenta anterior, que era lo que ataba el
+                // aparato al primer jefe que se registró en él.
+                opcionesToken.prompt = "select_account";
+              } else {
+                if (correoRegistrado) opcionesToken.hint = correoRegistrado;
+                if (silencioso) opcionesToken.prompt = "";
+              }
               googleTokenClient.requestAccessToken(opcionesToken);
             } catch (e) {
               googleTokenResolve = null; googleTokenReject = null;
@@ -5714,7 +5799,7 @@
             }
           });
         }
-        function asegurarTokenGoogle(silencioso) {
+        function asegurarTokenGoogle(silencioso, elegirCuenta) {
           if (googleToken && Date.now() < googleTokenExpira - 60000) {
             // Con el token ya válido también se reintenta la sesión de la nube: si
             // falló al pedir el token, Gmail seguiría funcionando pero el alta del
@@ -5734,7 +5819,7 @@
             // Drive se pondrá al día en cuanto haya sesión.
             return Promise.reject(new Error("sin-sesion-viva"));
           }
-          return pedirTokenGoogle(silencioso);
+          return pedirTokenGoogle(silencioso, elegirCuenta);
         }
         function mensajeErrorEntradaGoogle(e) {
           var m = (e && e.message) || "";
@@ -5957,9 +6042,30 @@
           return fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { "Authorization": "Bearer " + googleToken } })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (info) {
-              if (info && info.email) { ajustes.google.email = info.email; guardarAjustes(); }
+              var emailNuevo = info && info.email ? String(info.email).toLowerCase() : "";
+              if (emailNuevo) {
+                var duena = empresaDuenaLocal();
+                if (duena.email && duena.email !== emailNuevo) {
+                  // Otra empresa: este aparato empieza limpio para ella
+                  // ANTES de tocar su Drive, para no guardar allí empleados
+                  // ni fichajes de la empresa anterior.
+                  reiniciarEmpresaLocal("", emailNuevo);
+                }
+                ajustes.google.email = emailNuevo;
+                ajustes.empresaDuenoEmail = emailNuevo;
+                guardarAjustes();
+              }
             })
             .catch(function () {})
+            .then(function () {
+              // Si había otra empresa en este aparato y su correo no se
+              // pudo confirmar, se espera a que la nube diga qué empresa
+              // es (activarJefeNube suelta la copia local si es distinta)
+              // antes de guardar nada en Drive.
+              var duena2 = empresaDuenaLocal();
+              if (!duena2.uid || duena2.uid === empresaActual) return null;
+              return asegurarSesionNubeJefe();
+            })
             .then(function () { return asegurarArchivosGoogle(); })
             .then(function () { pintarGoogle(); return guardarEnDrive(); });
         }
@@ -6017,6 +6123,12 @@
         });
         document.getElementById("btn-google-salir").addEventListener("click", function () {
           desconectarCuentaGoogle();
+        });
+        document.getElementById("btn-google-otra-empresa").addEventListener("click", function () {
+          registrarOtraEmpresa();
+        });
+        document.getElementById("btn-pin-otra-empresa").addEventListener("click", function () {
+          registrarOtraEmpresa();
         });
         // Salida desde la pantalla del PIN, sin entrar en Administración:
         // desconecta la cuenta, limpia lo tecleado y vuelve a Fichar con
@@ -8957,6 +9069,16 @@
         }
         function activarJefeNube(user) {
           if (empresaActual === user.uid && modoJefeNube) { vaciarColaNube(); vaciarColaSolicitudes(); if (ajustes.ajustesEmpresaPendientes === true) nubeGuardarAjustesEmpresa(); return; }
+          var duena = empresaDuenaLocal();
+          if (duena.uid && duena.uid !== user.uid) {
+            // Otra empresa en este aparato: suelta la copia local de la
+            // anterior antes de migrar/reconciliar, para que sus empleados
+            // y fichajes no se suban a la empresa nueva.
+            reiniciarEmpresaLocal(user.uid, user.email || "");
+          }
+          ajustes.empresaUid = user.uid;
+          if (user.email) ajustes.empresaDuenoEmail = String(user.email).toLowerCase();
+          guardarAjustes();
           empresaActual = user.uid;
           modoJefeNube = true;
           // Este aparato deja recordada su propia empresa, como si hubiera
@@ -8994,22 +9116,39 @@
         // Sin esta sesión no hay empresa en la nube: ni se escribe el alta del
         // empleado ni el enlace de invitación puede llevar ?empresa=. Por eso la
         // entrada devuelve su promesa y el alta la espera antes de enviar el correo.
+        var nubeCambiandoCuenta = false;
         function nubeEntrarConTokenGoogle(token) {
           if (!fbAuth || typeof window.firebase === "undefined") return Promise.resolve(false);
-          var u = fbAuth.currentUser;
-          if (u && !u.isAnonymous) return Promise.resolve(true);
           if (nubeEntradaEnCurso) return nubeEntradaEnCurso;
-          try {
-            var cred = firebase.auth.GoogleAuthProvider.credential(null, token);
-            nubeEntradaEnCurso = fbAuth.signInWithCredential(cred).then(function () {
-              nubeEntradaEnCurso = null;
-              return true;
-            }, function () {
-              nubeEntradaEnCurso = null;
-              return false;
-            });
+          var entrar = function () {
+            try {
+              var cred = firebase.auth.GoogleAuthProvider.credential(null, token);
+              return fbAuth.signInWithCredential(cred).then(function () { return true; }, function () { return false; });
+            } catch (e) { return Promise.resolve(false); }
+          };
+          var u = fbAuth.currentUser;
+          if (!u || u.isAnonymous) {
+            nubeEntradaEnCurso = entrar().then(function (ok) { nubeEntradaEnCurso = null; return ok; });
             return nubeEntradaEnCurso;
-          } catch (e) { return Promise.resolve(false); }
+          }
+          // Ya hay un jefe en la nube: solo vale si el token es de SU misma
+          // cuenta. Antes se daba por bueno cualquier token y la empresa
+          // seguía siendo la del primer jefe, entrara quien entrara.
+          nubeEntradaEnCurso = fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { "Authorization": "Bearer " + token } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (info) {
+              var emailToken = info && info.email ? String(info.email).toLowerCase() : "";
+              var emailSesion = String(u.email || "").toLowerCase();
+              if (!emailToken || emailToken === emailSesion) return true;
+              nubeCambiandoCuenta = true;
+              return fbAuth.signOut().catch(function () {}).then(entrar).then(function (ok) {
+                nubeCambiandoCuenta = false;
+                return ok;
+              });
+            })
+            .catch(function () { return true; })
+            .then(function (ok) { nubeEntradaEnCurso = null; return ok; });
+          return nubeEntradaEnCurso;
         }
         function avisarJefeNube() {
           var lista = nubeJefeEsperas;
@@ -9072,7 +9211,7 @@
             qrTextoPintado = null;
             pintarQR();
             pintar();
-            if (empresaRecordada && !anonIntentado) {
+            if (empresaRecordada && !anonIntentado && !nubeCambiandoCuenta) {
               anonIntentado = true;
               // Si la entrada anónima falla (un corte de red, p. ej.), se reintenta
               // unas veces: antes un solo fallo dejaba al empleado sin empresa y
@@ -9091,7 +9230,7 @@
         }
 
         (function novedadesSeguridad() {
-          var CLAVE_NOVEDADES = "control-horario-novedades-empleados-desplegable-2026-12-21";
+          var CLAVE_NOVEDADES = "control-horario-novedades-otra-empresa-2026-12-22";
           var visto = "";
           try { visto = localStorage.getItem(CLAVE_NOVEDADES) || ""; } catch (eNov) {}
           var bloque = document.getElementById("novedades-seguridad");
