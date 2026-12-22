@@ -8880,6 +8880,18 @@
               nubeGuardarAjustesEmpresa().then(function (ok) { if (ok) pintarCierreAdmin(); });
             } else if (typeof d.cierreAutoActivo === "boolean" || typeof d.mediosDias === "boolean" || typeof d.vacConteo === "string") {
               if (aplicarAjustesEmpresaNube(d)) cambio = true;
+              // Documento creado antes de que las vacaciones viajaran por
+              // la nube: tiene el cierre pero no vacConteo/vacDiasAnio/
+              // vacModoCoger, y como el jefe no los vuelve a cambiar,
+              // nunca se escribían y los aparatos de los empleados se
+              // quedaban con los valores por defecto. Se completan solo
+              // los campos que faltan, con lo de este aparato (el del
+              // jefe), sin tocar los que la nube ya tiene.
+              var faltan = {};
+              if (typeof d.vacConteo !== "string") faltan.vacConteo = ajustes.vacaciones.conteo;
+              if (typeof d.vacDiasAnio !== "number") faltan.vacDiasAnio = ajustes.vacaciones.diasAnio;
+              if (typeof d.vacModoCoger !== "string") faltan.vacModoCoger = ajustes.vacaciones.modoCoger;
+              if (Object.keys(faltan).length) refEmpresa(uid).set(faltan, { merge: true }).catch(function () {});
             } else {
               nubeGuardarAjustesEmpresa();
             }
